@@ -18,6 +18,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AchievementsIndexRouteImport } from './routes/achievements.index'
 import { Route as AchievementsCategoryRouteImport } from './routes/achievements.$category'
 import { Route as ApiEvidenceRouteImport } from './routes/api/evidence'
+import { Route as ApiSelftestRouteImport } from './routes/api/selftest'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksCategoryRouteImport } from './routes/tasks.$category'
 
@@ -66,6 +67,11 @@ const ApiEvidenceRoute = ApiEvidenceRouteImport.update({
   path: '/api/evidence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSelftestRoute = ApiSelftestRouteImport.update({
+  id: '/api/selftest',
+  path: '/api/selftest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/tasks/',
   path: '/tasks/',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/api/evidence': typeof ApiEvidenceRoute
+  '/api/selftest': typeof ApiSelftestRoute
   '/tasks/$category': typeof TasksCategoryRoute
   '/achievements/': typeof AchievementsIndexRoute
   '/tasks/': typeof TasksIndexRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/api/evidence': typeof ApiEvidenceRoute
+  '/api/selftest': typeof ApiSelftestRoute
   '/tasks/$category': typeof TasksCategoryRoute
   '/achievements': typeof AchievementsIndexRoute
   '/tasks': typeof TasksIndexRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/api/evidence': typeof ApiEvidenceRoute
+  '/api/selftest': typeof ApiSelftestRoute
   '/tasks/$category': typeof TasksCategoryRoute
   '/achievements/': typeof AchievementsIndexRoute
   '/tasks/': typeof TasksIndexRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/achievements/$category'
     | '/api/evidence'
+    | '/api/selftest'
     | '/tasks/$category'
     | '/achievements/'
     | '/tasks/'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/achievements/$category'
     | '/api/evidence'
+    | '/api/selftest'
     | '/tasks/$category'
     | '/achievements'
     | '/tasks'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/achievements/$category'
     | '/api/evidence'
+    | '/api/selftest'
     | '/tasks/$category'
     | '/achievements/'
     | '/tasks/'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   AchievementsCategoryRoute: typeof AchievementsCategoryRoute
   ApiEvidenceRoute: typeof ApiEvidenceRoute
+  ApiSelftestRoute: typeof ApiSelftestRoute
   TasksCategoryRoute: typeof TasksCategoryRoute
   AchievementsIndexRoute: typeof AchievementsIndexRoute
   TasksIndexRoute: typeof TasksIndexRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEvidenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/selftest': {
+      id: '/api/selftest'
+      path: '/api/selftest'
+      fullPath: '/api/selftest'
+      preLoaderRoute: typeof ApiSelftestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tasks/': {
       id: '/tasks/'
       path: '/tasks'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   AchievementsCategoryRoute: AchievementsCategoryRoute,
   ApiEvidenceRoute: ApiEvidenceRoute,
+  ApiSelftestRoute: ApiSelftestRoute,
   TasksCategoryRoute: TasksCategoryRoute,
   AchievementsIndexRoute: AchievementsIndexRoute,
   TasksIndexRoute: TasksIndexRoute,

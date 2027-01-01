@@ -16,7 +16,7 @@ export function WelcomeCover() {
               <span aria-hidden="true" className="logo-spark" style={{ top: "86%", left: "70%", animationDelay: "2.9s" }} />
             </span>
           </Link>
-          <h1 id="welcome-title" className="mt-8 text-3xl leading-relaxed font-bold sm:text-5xl sm:leading-relaxed">أهلًا بك في منصة الأستاذة حنان الجاسر</h1>
+          <h1 id="welcome-title" className="mt-8 text-3xl leading-relaxed font-bold sm:text-5xl sm:leading-relaxed">أهلًا بك في منصة <span className="block whitespace-nowrap">الأستاذة حنان الجاسر</span></h1>
           <div aria-hidden="true" className="mx-auto my-5 h-px w-24 bg-gold" />
           <p className="text-xl font-semibold text-gold-ink sm:text-2xl">المساعد الإداري</p>
           <Link to="/" search={{ view: "cv" }} className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-lg bg-primary px-7 py-3 font-semibold text-gold hover:bg-ink-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">

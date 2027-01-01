@@ -304,7 +304,7 @@ function CvPage() {
       <article
         aria-label="معاينة السيرة الذاتية"
         className={cn(
-          "print-sheet card-elegant mx-auto max-w-3xl overflow-hidden",
+          "print-sheet mx-auto max-w-3xl overflow-hidden rounded-2xl border-2 border-gold bg-card shadow-xl shadow-primary/20 print:border-0 print:shadow-none",
           mode === "edit" && "hidden print:block",
         )}
       >

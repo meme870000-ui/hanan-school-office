@@ -1,40 +1,57 @@
-// أيقونات القائمة: خط ذهبي دقيق مع تعبئة شفافة بلون الأيقونة نفسه.
+// أيقونات القائمة: أشكال ذهبية مصمتة بتدرج معدني، ونسخة كحلية للقسم المفتوح.
 import type { ReactNode } from "react";
 
-function Icon({ children }: { children: ReactNode }) {
+type Props = { active?: boolean };
+
+function Icon({ id, active, children }: { id: string; active: boolean; children: (main: string, shade: string, cut: string) => ReactNode }) {
+  const [a, b, c, d] = active ? ["#2c4672", "#14274a", "#1a3058", "#0b1730"] : ["#fdf0c8", "#d9ae5c", "#c4934a", "#8c6226"];
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className="size-9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      {children}
+    <svg viewBox="0 0 32 32" aria-hidden className="nav-icon" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={id + "-m"} x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
+        <linearGradient id={id + "-s"} x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stopColor={c} /><stop offset="1" stopColor={d} /></linearGradient>
+      </defs>
+      {children(`url(#${id}-m)`, `url(#${id}-s)`, active ? "#f0d595" : "#14274a")}
     </svg>
   );
 }
-const tint = { fill: "currentColor", fillOpacity: 0.22 };
 
-export function AboutIcon() {
+export function AboutIcon({ active = false }: Props) {
   return (
-    <Icon>
-      <rect x="4" y="6.5" width="24" height="19" rx="3.5" />
-      <circle cx="11.5" cy="13.5" r="2.75" {...tint} />
-      <path d="M6.9 21.5c.5-2.6 2.3-4 4.6-4s4.1 1.4 4.6 4z" {...tint} />
-      <path d="M19.5 12.5h5M19.5 16h5M19.5 19.5h3" />
+    <Icon id="nav-about" active={active}>
+      {(main, shade) => <>
+        <path d="M4.5 27.5c0-6.5 4.7-10.3 11.5-10.3s11.5 3.8 11.5 10.3c0 .6-.4 1-1 1h-21c-.6 0-1-.4-1-1Z" fill={main} />
+        <path d="M16 17.2c6.8 0 11.5 3.8 11.5 10.3 0 .6-.4 1-1 1H16Z" fill={shade} opacity=".55" />
+        <circle cx="16" cy="9.7" r="6.4" fill={main} />
+        <path d="M16 3.3a6.4 6.4 0 0 1 0 12.8Z" fill={shade} opacity=".55" />
+      </>}
     </Icon>
   );
 }
-export function CompetenciesIcon() {
+export function CompetenciesIcon({ active = false }: Props) {
   return (
-    <Icon>
-      <path d="m11 18.5-2.5 9 7.5-3.5 7.5 3.5-2.5-9" />
-      <circle cx="16" cy="12" r="8.25" {...tint} />
-      <path d="m16 7.4 1.45 2.9 3.2.47-2.32 2.26.55 3.19L16 14.71l-2.88 1.51.55-3.19-2.32-2.26 3.2-.47z" />
+    <Icon id="nav-comp" active={active}>
+      {(main, shade, cut) => <>
+        <path d="M10.5 17 6.8 28.2c-.2.7.4 1.2 1 1l3.5-1.2 2.1 2.3c.5.5 1.3.3 1.5-.3L18 20Z" fill={shade} />
+        <path d="m21.5 17 3.7 11.2c.2.7-.4 1.2-1 1L20.7 28l-2.1 2.3c-.5.5-1.3.3-1.5-.3L14 20Z" fill={shade} />
+        <circle cx="16" cy="12" r="10" fill={main} />
+        <circle cx="16" cy="12" r="7.3" fill="none" stroke={cut} strokeWidth="1" opacity=".75" />
+        <path d="m16 6.9 1.550 3.150 3.450.5-2.5 2.450.6 3.450L16 14.8l-3.1 1.650.6-3.450-2.5-2.450 3.450-.5Z" fill={cut} />
+      </>}
     </Icon>
   );
 }
-export function InitiativesIcon() {
+export function InitiativesIcon({ active = false }: Props) {
   return (
-    <Icon>
-      <path d="M12.5 21.5c0-2-3.75-3.75-3.75-8.25a7.25 7.25 0 0 1 14.5 0c0 4.5-3.75 6.25-3.75 8.25z" {...tint} />
-      <path d="M12.75 24.75h6.5M14.25 27.75h3.5M16 21.5v-6m0 0-2.25-2M16 15.5l2.25-2" />
-      <path d="M16 1.75v1.5M4.75 6l1.25.9M27.25 6 26 6.9M3.25 14h1.5M27.25 14h1.5" />
+    <Icon id="nav-init" active={active}>
+      {(main, shade, cut) => <>
+        <path d="M16 3.5a8.7 8.7 0 0 0-8.7 8.7c0 3.3 1.7 5.3 3.1 7 .9 1.1 1.5 2 1.5 3.1h8.2c0-1.1.6-2 1.5-3.1 1.4-1.7 3.1-3.7 3.1-7A8.7 8.7 0 0 0 16 3.5Z" fill={main} />
+        <path d="M16 3.5a8.7 8.7 0 0 1 8.7 8.7c0 3.3-1.7 5.3-3.1 7-.9 1.1-1.5 2-1.5 3.1H16Z" fill={shade} opacity=".5" />
+        <path d="M16 22v-7.5m0 0-2.7-2.3M16 14.5l2.7-2.3" fill="none" stroke={cut} strokeWidth="1.5" />
+        <rect x="11.9" y="23.6" width="8.2" height="2.5" rx="1.250" fill={shade} />
+        <rect x="13.2" y="27.2" width="5.6" height="2.4" rx="1.2" fill={shade} />
+        <path d="M3.2 12.2h1.3M27.5 12.2h1.3M5.8 4.2l.9.8M26.2 4.2l-.9.8" fill="none" stroke={main} strokeWidth="1.6" />
+      </>}
     </Icon>
   );
 }

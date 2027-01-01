@@ -93,7 +93,7 @@ export function FileList({ title, files }: { title: string; files: Attachment[] 
   return <section className={cn(FRAME, "space-y-3 p-5")}><h2 className="text-xl font-bold text-primary">{title}</h2><ul className="space-y-2">{files.map((f) => <FileRow key={f.id} file={f} />)}</ul></section>;
 }
 
-function EvidenceCard({ number, evidence, category, files }: { number: number; evidence: EvidenceItem; category: string; files: Attachment[] }) {
+function EvidenceCard({ number, evidence, category, files, competency }: { competency: boolean; number: number; evidence: EvidenceItem; category: string; files: Attachment[] }) {
   const done = files.length > 0;
   const canEdit = useCanEdit();
   return (
@@ -103,7 +103,7 @@ function EvidenceCard({ number, evidence, category, files }: { number: number; e
         <h2 className="min-w-0 flex-1 pt-1 text-xl font-bold leading-snug text-primary">{evidence.title}</h2>
       </div>
       {canEdit && <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
-        <h3 className="font-sans font-bold text-gold-ink">المطلوب</h3>
+        <h3 className="font-sans font-bold text-gold-ink">{competency ? "المطلوب لتجاوز التوقعات" : "المطلوب"}</h3>
         <ol className="mt-3 space-y-2.5">{evidence.need.map((n, i) => (
           <li key={n} className="flex items-center gap-3">
             <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-gold font-sans text-base font-bold text-gold-foreground">{i + 1}</span>
@@ -144,7 +144,7 @@ export function ItemDetail({ item, items, filled, back, children }: { item: Perf
       {item.definition && <p className="rounded-xl border border-gold/70 bg-gold-soft p-4 leading-relaxed text-primary">{item.definition}</p>}
       {item.role && <p className="rounded-xl border border-gold/70 bg-gold-soft p-4 leading-relaxed text-primary"><strong>دور أ. حنان الجاسر:</strong> {item.role}</p>}
       <ol className="space-y-4">
-        {item.evidence.map((e, i) => <EvidenceCard key={i} number={i + 1} evidence={e} category={evidenceCategory(item, i)} files={of(evidenceCategory(item, i))} />)}
+        {item.evidence.map((e, i) => <EvidenceCard key={i} competency={item.weight !== undefined} number={i + 1} evidence={e} category={evidenceCategory(item, i)} files={of(evidenceCategory(item, i))} />)}
       </ol>
       <FileList title="شواهد أخرى" files={loose} />
       <div className="flex flex-wrap justify-center gap-3 print:hidden">

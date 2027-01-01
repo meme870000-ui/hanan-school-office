@@ -129,6 +129,7 @@ export function ItemDetail({ item, items, filled, back, children }: { item: Perf
         <Bar percent={percent} label="نسبة اكتمال الشواهد" className="flex-1 bg-gold-soft" />
         <span className="rounded-lg bg-primary px-3 py-1.5 font-sans font-bold text-gold">{percent}%</span>
       </div>
+      {item.role && <p className="rounded-xl border border-gold/70 bg-gold-soft p-4 leading-relaxed text-primary"><strong>دور أ. حنان الجاسر:</strong> {item.role}</p>}
       <ol className="space-y-4">
         {item.evidence.map((e, i) => <EvidenceCard key={i} number={i + 1} evidence={e} category={evidenceCategory(item.id, i)} files={of(evidenceCategory(item.id, i))} />)}
       </ol>

@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ItemCard, ItemDetail, useFilled } from "@/components/evidence-views";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { INITIATIVE_EVIDENCE, looseCategory, type PerformanceItem } from "@/lib/evidence";
+import { INITIATIVE_EVIDENCE, PROGRAMS, looseCategory, type PerformanceItem } from "@/lib/evidence";
 import { deleteAttachment } from "@/lib/idb";
 import { EMPTY_RECORDS, newId, recordsKey, useStored, type RecordItem } from "@/lib/local-store";
 
@@ -30,6 +30,7 @@ function InitiativesPage() {
   const [records, setRecords] = useStored<RecordItem[]>(recordsKey(STORAGE), EMPTY_RECORDS);
   const [name, setName] = useState("");
   const [asking, setAsking] = useState(false);
+  const program = PROGRAMS.find((p) => p.id === selected);
   const open = records.find((r) => itemOf(r).id === selected);
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -50,6 +51,7 @@ function InitiativesPage() {
     } catch { toast.error("تعذّر حذف المبادرة"); }
   }
 
+  if (program) return <ItemDetail key={program.id} item={program} items={items} filled={filled} back="/initiatives" />;
   if (open) return (
     <ItemDetail key={open.id} item={itemOf(open)} items={items} filled={filled} back="/initiatives">
       <Button type="button" variant="ghost" className="h-12 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /> حذف المبادرة</Button>
@@ -59,12 +61,12 @@ function InitiativesPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="المبادرات" />
+      {PROGRAMS.map((p) => <ItemCard key={p.id} item={p} filled={filled} to="/initiatives" />)}
+      {records.map((r) => <ItemCard key={r.id} item={itemOf(r)} filled={filled} to="/initiatives" />)}
       <form onSubmit={add} className="flex flex-wrap gap-3 print:hidden">
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم المبادرة" aria-label="اسم المبادرة" className="h-12 min-w-40 flex-1 border-gold bg-card text-base" />
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="مبادرة جديدة" aria-label="اسم المبادرة" className="h-12 min-w-40 flex-1 border-gold bg-card text-base" />
         <Button type="submit" className="h-12 border border-gold px-6 text-base text-gold"><Plus /> إضافة</Button>
       </form>
-      {records.length === 0 && <p className="rounded-2xl border-2 border-dashed border-gold bg-card p-8 text-center text-gold-ink">لم تُضف مبادرات بعد.</p>}
-      {records.map((r) => <ItemCard key={r.id} item={itemOf(r)} filled={filled} to="/initiatives" />)}
       {items.some((a) => a.category === STORAGE) && <AttachmentManager category={STORAGE} title="مرفقات سابقة" />}
     </div>
   );

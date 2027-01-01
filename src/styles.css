@@ -307,3 +307,17 @@
   .logo-spark { animation: none; }
   .logo-sweep::before { opacity: 0; }
 }
+
+/* إطار ذهبي معدني */
+.gold-metal {
+  background: linear-gradient(135deg, #f4dfa6 0%, #cfa253 18%, #94692b 34%, #e6c57d 50%, #b98740 66%, #f0d898 82%, #9a6c2a 100%);
+}
+/* إطار ثابت حول الصفحات الداخلية */
+.page-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  border: 6px solid;
+  border-image: linear-gradient(135deg, #f4dfa6 0%, #cfa253 18%, #94692b 34%, #e6c57d 50%, #b98740 66%, #f0d898 82%, #9a6c2a 100%) 1;
+}

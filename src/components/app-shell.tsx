@@ -14,6 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen">
+      <div aria-hidden className="page-frame print:hidden" />
       {/* أول عنصر في صفحة عربية: يظهر على اليمين */}
       <aside className="w-20 shrink-0 sm:w-32 print:hidden">
         <nav aria-label="القائمة الرئيسية" className="rail fixed inset-y-0 right-0 z-40 w-20 border-l border-gold/70 sm:w-32">
@@ -22,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
               return (
                 <li key={to} className="relative">
-                  {active && <span aria-hidden className="absolute inset-y-3 right-0 w-1 rounded-l-full bg-gold" />}
+                  {active && <span aria-hidden className="absolute inset-y-3 right-1.5 w-1 rounded-l-full bg-gold" />}
                   <Link
                     to={to}
                     search={to === "/" ? { view: "cv" } : {}}

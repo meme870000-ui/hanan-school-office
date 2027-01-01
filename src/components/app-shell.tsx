@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {single("/", "السيرة الذاتية", IdCard)}
             {single("/dashboard", "لوحة التحكم", LayoutDashboard)}
             {single("/correspondence", "مساعد المراسلات الذكي", MailPlus)}
-            {single("/competencies", "جداراتي", Award)}
+            {single("/competencies", "الأهداف والجدارات", Award)}
             {group("/tasks", "/tasks/$category", "المهام والأعمال", ClipboardList, TASK_CATEGORIES)}
             {group("/achievements", "/achievements/$category", "إنجازاتي", Trophy, ACHIEVEMENT_CATEGORIES)}
             {single("/settings", "إعدادات المدرسة", School)}

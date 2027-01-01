@@ -3,14 +3,15 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { AttachmentManager } from "@/components/attachment-manager";
-import { Bar, EvidenceRating, ProgressBlock } from "@/components/evidence-rating";
+import { Bar, EvidenceRating, ProgressBlock, RequirementList } from "@/components/evidence-rating";
 import { CategoryPage } from "@/components/category-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { COMPETENCIES, COMPETENCY_GUIDE_URL, REQUIRED_LEVEL, type Competency } from "@/lib/competencies";
 import { useAttachments, type Attachment } from "@/lib/idb";
 import { readStored, useHydrated, useStored, useStoreVersion } from "@/lib/local-store";
-import { CRITERIA, GOAL_SETS, evidenceCategory, progressOf, weightedPercent, type Ratings } from "@/lib/performance";
+import { CRITERIA, GOAL_SETS, competencyProgress, evidenceCategory, goalProgress, weightedPercent, type Ratings } from "@/lib/performance";
 import { COMPETENCIES_CATEGORY } from "@/lib/sections";
 
 export const Route = createFileRoute("/competencies")({
@@ -18,34 +19,42 @@ export const Route = createFileRoute("/competencies")({
   component: PerformancePage,
 });
 
-const competencies = [
-  { id:"responsibility", weight:20, title:"المسؤولية", description:"الالتزام بأداء المهام والمسؤوليات الوظيفية بكفاءة ودقة، وتحمل مسؤولية النتائج، والحرص على إنجاز الأعمال في الوقت المحدد.", practices:["الالتزام بالدوام الرسمي والأنظمة والتعليمات.","إنجاز المهام الإدارية وفق الخطط المحددة.","متابعة الأعمال والتأكد من اكتمالها ودقتها.","المحافظة على سرية المعلومات والوثائق.","تحمل مسؤولية المهام الموكلة ومعالجة الملاحظات."], evidence:["سجلات متابعة الأعمال","تقارير الإنجاز","نماذج المهام المنجزة","سجلات الحضور والانصراف"], strongEvidence:["كشف بالمهام المسندة فيه تاريخ الطلب وتاريخ الإنجاز","نسبة ما أُنجز في موعده","تقرير الحضور من النظام الرسمي"], template:"أنجزت ........ بتاريخ ........، وعددها ........، قبل الموعد المحدد وهو ........، ونتج عن ذلك ........ (مرفق ....)." },
-  { id:"teamwork", weight:25, title:"العمل الجماعي", description:"التعاون الفعّال مع الزملاء والمشاركة في تحقيق الأهداف المشتركة وتعزيز بيئة عمل إيجابية.", practices:["التعاون مع فريق العمل لإنجاز المهام المشتركة.","المشاركة في اللجان وفرق العمل.","تبادل الخبرات والمعارف مع الزملاء.","المساهمة في تنظيم الفعاليات والأنشطة المدرسية.","تقديم الدعم والمساندة للزملاء عند الحاجة."], evidence:["محاضر الاجتماعات","قرارات تشكيل اللجان","تقارير المشاركة في الأنشطة","شهادات الشكر والتقدير"], strongEvidence:["قرار تشكيل اللجنة وفيه الاسم والمهمة المسندة","نموذج مما سُلّم فعلًا ضمن عمل اللجنة","إفادة من رئيسة اللجنة"], template:"شاركت في ........ بتاريخ ........، وكانت مهمتي ........، وسلّمت ........، ونتج عن ذلك ........ (مرفق ....)." },
-  { id:"adaptability", weight:30, title:"المرونة للتغيير", description:"القدرة على التكيف مع المتغيرات الوظيفية والتعامل الإيجابي مع المستجدات وتطوير أساليب العمل بما يحقق الكفاءة والجودة.", practices:["التكيف مع التحديثات في الأنظمة الإلكترونية.","الاستجابة الإيجابية للتعليمات والإجراءات الجديدة.","تقبل الملاحظات والاستفادة منها في تحسين الأداء.","إعادة ترتيب أولويات العمل وفق المستجدات.","اكتساب مهارات جديدة لمواكبة التطورات الإدارية."], evidence:["شهادات الدورات التدريبية","تقارير تطبيق الإجراءات الجديدة","نماذج تطوير أساليب العمل","توثيق استخدام الأنظمة الإلكترونية"], strongEvidence:["شهادة الدورة ومعها نموذج عمل طُبّق فيه ما ورد فيها","ملاحظة وُجّهت وما عُدّل بعدها","سجل حُوّل من ورقي إلى إلكتروني مع العدد والتاريخ"], template:"عند تطبيق ........ بتاريخ ........، تعلّمت ........ وعدّلت طريقة العمل في ........، ونتج عن ذلك ........ (مرفق ....)." },
-  { id:"initiative", weight:25, title:"المبادرة", description:"القدرة على تقديم الأفكار والمقترحات الإبداعية والمبادرة إلى تنفيذ الأعمال التي تسهم في تطوير الأداء وتحسين بيئة العمل.", practices:["اقتراح حلول لتسهيل الإجراءات الإدارية.","المبادرة إلى تنظيم الملفات والسجلات إلكترونيًا.","تقديم أفكار تطويرية لتحسين جودة العمل.","المشاركة في تنفيذ المبادرات المدرسية.","استباق المشكلات الإدارية ووضع الحلول المناسبة."], evidence:["نماذج المبادرات المنفذة","تقارير التحسين والتطوير","صور توثيقية للأعمال المنجزة","نماذج المقترحات التطويرية"], strongEvidence:["صفحة واحدة توضح المشكلة والمقترح وما نُفّذ والنتيجة بالأرقام","ما يثبت صاحبة الفكرة وتاريخ تقديمها","مقارنة قبل التنفيذ وبعده"], template:"لاحظت ........، فاقترحت ........ بتاريخ ........، ونُفّذ ........، وكانت النتيجة ........ بعد أن كانت ........ (مرفق ....)." },
+const helpers = [
+  { id:"responsibility", practices:["الالتزام بالدوام الرسمي والأنظمة والتعليمات.","إنجاز المهام الإدارية وفق الخطط المحددة.","متابعة الأعمال والتأكد من اكتمالها ودقتها.","المحافظة على سرية المعلومات والوثائق.","تحمل مسؤولية المهام الموكلة ومعالجة الملاحظات."], evidence:["سجلات متابعة الأعمال","تقارير الإنجاز","نماذج المهام المنجزة","سجلات الحضور والانصراف"], strongEvidence:["كشف بالمهام المسندة فيه تاريخ الطلب وتاريخ الإنجاز","نسبة ما أُنجز في موعده","تقرير الحضور من النظام الرسمي"], template:"أنجزت ........ بتاريخ ........، وعددها ........، قبل الموعد المحدد وهو ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"teamwork", practices:["التعاون مع فريق العمل لإنجاز المهام المشتركة.","المشاركة في اللجان وفرق العمل.","تبادل الخبرات والمعارف مع الزملاء.","المساهمة في تنظيم الفعاليات والأنشطة المدرسية.","تقديم الدعم والمساندة للزملاء عند الحاجة."], evidence:["محاضر الاجتماعات","قرارات تشكيل اللجان","تقارير المشاركة في الأنشطة","شهادات الشكر والتقدير"], strongEvidence:["قرار تشكيل اللجنة وفيه الاسم والمهمة المسندة","نموذج مما سُلّم فعلًا ضمن عمل اللجنة","إفادة من رئيسة اللجنة"], template:"شاركت في ........ بتاريخ ........، وكانت مهمتي ........، وسلّمت ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"adaptability", practices:["التكيف مع التحديثات في الأنظمة الإلكترونية.","الاستجابة الإيجابية للتعليمات والإجراءات الجديدة.","تقبل الملاحظات والاستفادة منها في تحسين الأداء.","إعادة ترتيب أولويات العمل وفق المستجدات.","اكتساب مهارات جديدة لمواكبة التطورات الإدارية."], evidence:["شهادات الدورات التدريبية","تقارير تطبيق الإجراءات الجديدة","نماذج تطوير أساليب العمل","توثيق استخدام الأنظمة الإلكترونية"], strongEvidence:["شهادة الدورة ومعها نموذج عمل طُبّق فيه ما ورد فيها","ملاحظة وُجّهت وما عُدّل بعدها","سجل حُوّل من ورقي إلى إلكتروني مع العدد والتاريخ"], template:"عند تطبيق ........ بتاريخ ........، تعلّمت ........ وعدّلت طريقة العمل في ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"initiative", practices:["اقتراح حلول لتسهيل الإجراءات الإدارية.","المبادرة إلى تنظيم الملفات والسجلات إلكترونيًا.","تقديم أفكار تطويرية لتحسين جودة العمل.","المشاركة في تنفيذ المبادرات المدرسية.","استباق المشكلات الإدارية ووضع الحلول المناسبة."], evidence:["نماذج المبادرات المنفذة","تقارير التحسين والتطوير","صور توثيقية للأعمال المنجزة","نماذج المقترحات التطويرية"], strongEvidence:["صفحة واحدة توضح المشكلة والمقترح وما نُفّذ والنتيجة بالأرقام","ما يثبت صاحبة الفكرة وتاريخ تقديمها","مقارنة قبل التنفيذ وبعده"], template:"لاحظت ........، فاقترحت ........ بتاريخ ........، ونُفّذ ........، وكانت النتيجة ........ بعد أن كانت ........ (مرفق ....)." },
 ];
+const competencies = COMPETENCIES.map(c => {
+  const { practices, evidence, strongEvidence, template } = helpers.find(h => h.id === c.id)!;
+  return { id: c.id, title: c.title, weight: c.weight, description: c.definition, competency: c, practices, evidence, strongEvidence, template };
+});
 
 type Values = Record<string, string>;
 const EMPTY: Values = {};
 const EMPTY_RATINGS: Ratings = {};
 const targetOf = (saved: Values, fallback: number) => Number(saved.target) > 0 ? Number(saved.target) : fallback;
 
+type Row = { id: string; title: string; weight: number; target?: number; competency?: Competency };
+const ratingsOf = (id: string, items: Attachment[], ratings: Ratings) => items.filter(a => a.category === evidenceCategory(id)).map(a => ratings[a.id]);
+
 /** تقدم بند واحد من شواهده المحفوظة */
-function useProgress(id: string, items: Attachment[], ratings: Ratings, target?: number) {
-  const [saved] = useStored<Values>("performance." + id, EMPTY);
-  const own = items.filter(a => a.category === evidenceCategory(id));
-  return progressOf(own.map(a => ratings[a.id]), target === undefined ? undefined : targetOf(saved, target));
+function rowProgress(row: Pick<Row, "id" | "target" | "competency">, saved: Values, items: Attachment[], ratings: Ratings) {
+  const own = ratingsOf(row.id, items, ratings);
+  return row.competency ? competencyProgress(row.competency, own) : goalProgress(own, targetOf(saved, row.target ?? 1));
 }
 
-function SummaryRow({ id, title, weight, target, items, ratings }: { id: string; title: string; weight: number; target?: number; items: Attachment[]; ratings: Ratings }) {
-  const progress = useProgress(id, items, ratings, target);
+function SummaryRow({ row, items, ratings }: { row: Row; items: Attachment[]; ratings: Ratings }) {
+  const { id, title, weight } = row;
+  const [saved] = useStored<Values>("performance." + id, EMPTY);
+  const progress = rowProgress(row, saved, items, ratings);
   return <li><a href={"#item-" + id} className="block space-y-1.5 rounded-lg p-2 hover:bg-muted">
     <span className="flex flex-wrap justify-between gap-2 text-sm"><span className="font-semibold">{title} <span className="font-normal text-muted-foreground">(الوزن {weight}%)</span></span><span>{progress.status} · {progress.percent}%</span></span>
     <Bar value={progress.percent} label={"تحقق " + title} />
   </a></li>;
 }
-function PerformanceCard({ id, title, description, weight, measure, target, items, ratings, setRatings, practices, evidence, strongEvidence, template }: {
-  id: string; title: string; description: string; weight: number; measure?: string; target?: number;
+function PerformanceCard({ id, title, description, weight, measure, target, competency, items, ratings, setRatings, practices, evidence, strongEvidence, template }: {
+  id: string; title: string; description: string; weight: number; measure?: string; target?: number; competency?: Competency;
   items: Attachment[]; ratings: Ratings; setRatings: (next: (prev: Ratings) => Ratings) => boolean; practices?: string[]; evidence?: string[]; strongEvidence?: string[]; template?: string;
 }) {
   const [saved, setSaved] = useStored<Values>("performance." + id, EMPTY);
@@ -54,7 +63,7 @@ function PerformanceCard({ id, title, description, weight, measure, target, item
   const change = (key: string, value: string) => setDraft(prev => ({ ...(prev ?? saved), [key]: value }));
   const goalTarget = target === undefined ? undefined : targetOf(saved, target);
   const remaining = goalTarget !== undefined && saved.actual ? Math.max(0, goalTarget - Number(saved.actual)) : null;
-  const progress = useProgress(id, items, ratings, target);
+  const progress = rowProgress({ id, ...(target === undefined ? {} : { target }), ...(competency ? { competency } : {}) }, saved, items, ratings);
   const unproven = target !== undefined && saved.actual ? Number(saved.actual) - progress.proven : 0;
   const [showFiles, setShowFiles] = useState(false);
   function save(event: FormEvent<HTMLFormElement>) {
@@ -67,8 +76,9 @@ function PerformanceCard({ id, title, description, weight, measure, target, item
     <article id={"item-" + id} className="card-elegant scroll-mt-20 min-w-0 space-y-4 border-t-4 border-t-gold p-4 sm:p-6">
       <h3 className="text-xl font-bold text-primary">{saved.title || title}</h3>
       <p className="text-base leading-relaxed">{description}</p>
-      <p className="text-sm text-muted-foreground">الوزن النسبي {weight}%{measure && ` · معيار القياس: ${measure} · المستهدف: ${goalTarget}`}</p>
+      <p className="text-sm text-muted-foreground">الوزن النسبي {weight}%{measure && ` · معيار القياس: ${measure} · المستهدف: ${goalTarget}`}{competency && ` · المستوى المطلوب: ${REQUIRED_LEVEL}`}</p>
       <ProgressBlock progress={progress} measure={measure} />
+      {competency && <RequirementList competency={competency} ratings={ratingsOf(id, items, ratings)} />}
       {unproven > 0 && <p className="rounded-lg bg-gold-soft p-3 text-sm text-gold-foreground">المنجز المسجّل {saved.actual}، والمثبت بالشواهد {progress.proven}. أرفقي ما يثبت الباقي.</p>}
       {practices && <details className="rounded-xl border border-border p-3">
         <summary className="cursor-pointer font-semibold">الممارسات والشواهد المقترحة</summary>
@@ -104,16 +114,15 @@ function PerformanceCard({ id, title, description, weight, measure, target, item
           <Button type="button" variant="outline" aria-expanded={showFiles} onClick={() => setShowFiles(!showFiles)}>{showFiles ? "إخفاء الشواهد" : `إرفاق الشواهد وتقييمها (${progress.total})`}</Button>
         </div>
       </form>
-      {showFiles && <AttachmentManager category={evidenceCategory(id)} title="شواهد البند" renderExtra={a => <EvidenceRating item={a} rating={ratings[a.id]} measure={measure} onChange={next => { if (!setRatings(prev => ({ ...prev, [a.id]: next }))) toast.error("تعذّر الحفظ على هذا الجهاز"); }} />} />}
+      {showFiles && <AttachmentManager category={evidenceCategory(id)} title="شواهد البند" renderExtra={a => <EvidenceRating item={a} rating={ratings[a.id]} measure={measure} competency={competency} onChange={next => { if (!setRatings(prev => ({ ...prev, [a.id]: next }))) toast.error("تعذّر الحفظ على هذا الجهاز"); }} />} />}
     </article>
   );
 }
 
-type Row = { id: string; title: string; weight: number; target?: number };
 function Overview({ title, rows, items, ratings }: { title: string; rows: Row[]; items: Attachment[]; ratings: Ratings }) {
   return <div className="space-y-2">
     <h3 className="text-lg font-bold text-primary">{title}: {useOverall(rows, items, ratings)}%</h3>
-    <ul className="space-y-1">{rows.map(r => <SummaryRow key={r.id} id={r.id} title={r.title} weight={r.weight} {...(r.target === undefined ? {} : { target: r.target })} items={items} ratings={ratings} />)}</ul>
+    <ul className="space-y-1">{rows.map(r => <SummaryRow key={r.id} row={r} items={items} ratings={ratings} />)}</ul>
   </div>;
 }
 
@@ -123,8 +132,7 @@ function useOverall(rows: Row[], items: Attachment[], ratings: Ratings) {
   const hydrated = useHydrated();
   return weightedPercent(rows.map(r => {
     const saved = hydrated ? readStored<Values>("performance." + r.id, EMPTY) : EMPTY;
-    const own = items.filter(a => a.category === evidenceCategory(r.id));
-    return { weight: r.weight, percent: progressOf(own.map(a => ratings[a.id]), r.target === undefined ? undefined : targetOf(saved, r.target)).percent };
+    return { weight: r.weight, percent: rowProgress(r, saved, items, ratings).percent };
   }));
 }
 
@@ -148,7 +156,7 @@ function PerformancePage() {
       </div>
       <details className="rounded-xl border border-border p-3 text-sm"><summary className="cursor-pointer font-semibold">كيف تُحسب قوة الشاهد؟</summary>
         <ul className="mt-3 list-disc space-y-1 ps-5">{CRITERIA.map(c => <li key={c.key}>{c.label}: {c.points}%</li>)}</ul>
-        <p className="mt-3">قوي من 80%، ومتوسط من 50%، وما دون ذلك ضعيف. والشاهد الذي لا يطابق البند يُعد ضعيفًا. يُحتسب في تحقق الأهداف الشاهد القوي والمتوسط فقط، وتُعد الجدارة مدعومة بشاهدين قويين.</p>
+        <p className="mt-3">قوي من 80%، ومتوسط من 50%، وما دون ذلك ضعيف. والشاهد الذي لا يطابق البند يُعد ضعيفًا. يُحتسب في التحقق الشاهد القوي والمتوسط فقط. وتكتمل الجدارة حين يكون لكل متطلب من متطلباتها شاهد محتسب، ومتطلبات المستوى الخامس إضافية للتميز.</p>
         <p className="mt-2 text-muted-foreground">هذا مقياس إرشادي لترتيب الشواهد، وليس معيارًا رسميًا ولا درجة تقييم.</p>
       </details>
     </section>
@@ -161,6 +169,8 @@ function PerformancePage() {
     </section>
     <section id="job-competencies" className="space-y-3">
       <h2 className="text-2xl font-bold text-primary">الجدارات الوظيفية للكادر الإداري</h2>
+      <p className="text-base leading-relaxed">افتحي مستويات كل جدارة لمعرفة متطلباتها، ثم أرفقي الشاهد وحددي المتطلبات التي يثبتها. المتطلبات ملخصة من <a className="text-teal underline underline-offset-4" href={COMPETENCY_GUIDE_URL} target="_blank" rel="noopener noreferrer">دليل الجدارات السلوكية بوزارة التعليم (أغسطس 2026)</a>، وأمثلة الشواهد مقترحة من المنصة.</p>
+      <p className="text-sm text-muted-foreground">في جدارة المرونة جُمعت متطلبات المستويات من الثالث إلى الخامس في قائمة واحدة وتُحتسب كلها، ويُرجع إلى الدليل لمعرفة مستوى كل منها.</p>
       <div className="grid gap-4 xl:grid-cols-2">{competencies.map(item => <PerformanceCard key={item.id} {...item} {...shared} />)}</div>
     </section>
     <details className="card-elegant p-4"><summary className="cursor-pointer font-bold text-primary">الشواهد والسجلات السابقة</summary><div className="mt-4"><CategoryPage category={COMPETENCIES_CATEGORY} /></div></details>

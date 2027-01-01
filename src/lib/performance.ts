@@ -1,4 +1,6 @@
 // بنود الأداء الوظيفي وقواعد احتساب قوة الشاهد وتحقق البند.
+import type { Competency } from "./competencies";
+
 export type Goal = { id: string; title: string; text: string; measure: string; weight: number; target: number };
 export type GoalSet = { id: string; label: string; goals: Goal[] };
 
@@ -37,8 +39,8 @@ export const CRITERIA = [
 ] as const;
 export type CriterionKey = (typeof CRITERIA)[number]["key"];
 
-/** checks: ما تحقق من المعايير. units: كم يثبت الشاهد من المستهدف (للأهداف). */
-export type Rating = { checks?: CriterionKey[]; units?: number };
+/** checks: ما تحقق من المعايير. units: كم يثبت الشاهد من المستهدف (للأهداف). reqs: متطلبات الجدارة التي يثبتها. */
+export type Rating = { checks?: CriterionKey[]; units?: number; reqs?: string[] };
 export type Ratings = Record<string, Rating>;
 export type Strength = "unrated" | "weak" | "medium" | "strong";
 export const STRENGTH_LABEL: Record<Strength, string> = { unrated: "لم يُقيّم", weak: "ضعيف", medium: "متوسط", strong: "قوي" };
@@ -60,29 +62,37 @@ export function unitsOf(rating?: Rating): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** عدد الشواهد القوية الذي تُعد الجدارة بعده مدعومة */
-export const STRONG_NEEDED = 2;
-
 export type Progress = { total: number; strong: number; medium: number; weak: number; unrated: number; proven: number; needed: number; percent: number; status: string };
 
-/** للهدف: يُحتسب ما تثبته الشواهد القوية والمتوسطة. للجدارة (بلا مستهدف): عدد الشواهد القوية. */
-export function progressOf(ratings: (Rating | undefined)[], target?: number): Progress {
+const counts = (ratings: (Rating | undefined)[]) => {
   const count = { strong: 0, medium: 0, weak: 0, unrated: 0 };
-  let units = 0;
-  for (const r of ratings) {
-    const s = strengthOf(r);
-    count[s]++;
-    if (s === "strong" || s === "medium") units += unitsOf(r);
-  }
-  const isGoal = target !== undefined;
-  const proven = isGoal ? units : count.strong;
-  const needed = isGoal ? target : STRONG_NEEDED;
-  const percent = needed > 0 ? Math.min(100, Math.round((proven / needed) * 100)) : 0;
-  let status = isGoal ? "لم يثبت بعد" : "تحتاج شواهد";
-  if (needed > 0 && proven > needed && isGoal) status = "تجاوز المستهدف";
-  else if (needed > 0 && proven >= needed) status = isGoal ? "محقق" : "مدعومة";
-  else if (proven > 0) status = isGoal ? "محقق جزئيًا" : "مدعومة جزئيًا";
-  return { total: ratings.length, ...count, proven, needed, percent, status };
+  for (const r of ratings) count[strengthOf(r)]++;
+  return { total: ratings.length, ...count };
+};
+/** الشاهد القوي والمتوسط فقط يُحتسب في التحقق */
+export const isCounted = (r?: Rating) => strengthOf(r) === "strong" || strengthOf(r) === "medium";
+const percentOf = (proven: number, needed: number) => (needed > 0 ? Math.min(100, Math.floor((proven / needed) * 100)) : 0);
+
+/** الهدف: مجموع ما تثبته الشواهد المحتسبة من المستهدف */
+export function goalProgress(ratings: (Rating | undefined)[], needed: number): Progress {
+  const proven = ratings.reduce((n, r) => n + (isCounted(r) ? unitsOf(r) : 0), 0);
+  const status = proven <= 0 ? "لم يثبت بعد" : proven > needed ? "تجاوز المستهدف" : proven >= needed ? "محقق" : "محقق جزئيًا";
+  return { ...counts(ratings), proven, needed, percent: percentOf(proven, needed), status };
+}
+
+export type RequirementState = "proven" | "weak" | "none";
+export function requirementState(id: string, ratings: (Rating | undefined)[]): RequirementState {
+  const linked = ratings.filter((r) => r?.reqs?.includes(id));
+  if (linked.some(isCounted)) return "proven";
+  return linked.length ? "weak" : "none";
+}
+
+/** الجدارة: عدد متطلبات المستوى المطلوب المثبتة بشواهد محتسبة */
+export function competencyProgress(competency: Competency, ratings: (Rating | undefined)[]): Progress {
+  const required = competency.levels.filter((l) => l.required).flatMap((l) => l.requirements);
+  const proven = required.filter((r) => requirementState(r.id, ratings) === "proven").length;
+  const status = proven === 0 ? "تحتاج شواهد" : proven === required.length ? "مكتملة" : "مكتملة جزئيًا";
+  return { ...counts(ratings), proven, needed: required.length, percent: percentOf(proven, required.length), status };
 }
 
 export function weightedPercent(items: { weight: number; percent: number }[]): number {

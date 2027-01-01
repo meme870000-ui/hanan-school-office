@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { CRITERIA, GOAL_SETS, progressOf, scoreOf, strengthOf, weightedPercent } from "@/lib/performance";
+import { CRITERIA, GOAL_SETS, competencyProgress, goalProgress, requirementState, scoreOf, strengthOf, weightedPercent } from "@/lib/performance";
+import { COMPETENCIES } from "@/lib/competencies";
 
 const all = CRITERIA.map((c) => c.key);
 
@@ -16,10 +17,21 @@ describe("قوة الشاهد وتحقق البند", () => {
     expect(strengthOf({ checks: all })).toBe("strong");
   });
   it("لا يُحتسب الضعيف ولا غير المقيّم في التحقق", () => {
-    const p = progressOf([{ checks: all, units: 2 }, { checks: ["date"], units: 4 }, undefined], 6);
+    const p = goalProgress([{ checks: all, units: 2 }, { checks: ["date"], units: 4 }, undefined], 6);
     expect([p.proven, p.percent, p.status]).toEqual([2, 33, "محقق جزئيًا"]);
-    expect(progressOf([{ checks: all, units: 2 }], 1).status).toBe("تجاوز المستهدف");
-    expect(progressOf([{ checks: all }, { checks: all }]).status).toBe("مدعومة");
+    expect(goalProgress([{ checks: all, units: 2 }], 1).status).toBe("تجاوز المستهدف");
+  });
+  it("الجدارة تكتمل بإثبات كل متطلبات المستوى المطلوب", () => {
+    const ids = COMPETENCIES.flatMap((c) => c.levels.flatMap((l) => l.requirements.map((r) => r.id)));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(COMPETENCIES.reduce((n, c) => n + c.weight, 0)).toBe(100);
+    const c = COMPETENCIES[0]!;
+    const required = c.levels.filter((l) => l.required).flatMap((l) => l.requirements.map((r) => r.id));
+    expect(required).toHaveLength(16);
+    expect(competencyProgress(c, [{ checks: all, reqs: required }]).status).toBe("مكتملة");
+    expect(competencyProgress(c, [{ checks: all, reqs: required.slice(0, 15) }]).percent).toBe(93);
+    expect(competencyProgress(c, [{ checks: ["date"], reqs: required }]).percent).toBe(0);
+    expect(requirementState(required[0]!, [{ checks: ["date"], reqs: required }])).toBe("weak");
   });
   it("المتوسط موزون", () => expect(weightedPercent([{ weight: 40, percent: 100 }, { weight: 60, percent: 0 }])).toBe(40));
 });

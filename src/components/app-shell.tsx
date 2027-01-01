@@ -44,7 +44,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md print:hidden">
           <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
-            <Link to="/" search={{}} title="العودة إلى الغلاف" className="truncate font-display text-xl font-bold text-primary">
+            <Link to="/" search={{}} title="العودة إلى الغلاف" className="flex min-w-0 items-center gap-3 font-display text-xl font-bold text-primary">
+              <img src="/logo.svg" alt="" width={48} height={48} className="size-12 shrink-0" />
               منصة حنان الإدارية
             </Link>
           </div>

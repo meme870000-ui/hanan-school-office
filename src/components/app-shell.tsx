@@ -1,19 +1,46 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Award, Lightbulb, UserRound, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
+import { AboutIcon, CompetenciesIcon, InitiativesIcon } from "@/components/nav-icons";
 import { cn } from "@/lib/utils";
 
-const NAV: { to: "/" | "/competencies" | "/initiatives"; label: string; Icon: LucideIcon }[] = [
-  { to: "/", label: "نبذة", Icon: UserRound },
-  { to: "/competencies", label: "الجدارات", Icon: Award },
-  { to: "/initiatives", label: "المبادرات", Icon: Lightbulb },
+const NAV: { to: "/" | "/competencies" | "/initiatives"; label: string; Icon: ComponentType }[] = [
+  { to: "/", label: "نبذة", Icon: AboutIcon },
+  { to: "/competencies", label: "الجدارات", Icon: CompetenciesIcon },
+  { to: "/initiatives", label: "المبادرات", Icon: InitiativesIcon },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen">
+      {/* أول عنصر في صفحة عربية: يظهر على اليمين */}
+      <aside className="w-20 shrink-0 sm:w-32 print:hidden">
+        <nav aria-label="القائمة الرئيسية" className="rail fixed inset-y-0 right-0 z-40 w-20 border-l border-gold/70 sm:w-32">
+          <ul className="flex flex-col gap-3 pt-20">
+            {NAV.map(({ to, label, Icon }) => {
+              const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+              return (
+                <li key={to} className="relative">
+                  {active && <span aria-hidden className="absolute inset-y-3 right-0 w-1 rounded-l-full bg-gold" />}
+                  <Link
+                    to={to}
+                    search={to === "/" ? { view: "cv" } : {}}
+                    aria-current={active ? "page" : undefined}
+                    className={cn("group flex flex-col items-center gap-2 py-3 text-[13px] font-medium text-sidebar-foreground/80 transition-colors hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold sm:text-base", active && "font-semibold text-gold hover:text-gold")}
+                  >
+                    <span className={cn("nav-tile", active && "nav-tile-active")}>
+                      <Icon />
+                    </span>
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </aside>
+
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md print:hidden">
           <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
@@ -29,32 +56,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
-
-      {/* آخر عنصر في صفحة عربية: يظهر على اليسار */}
-      <aside className="w-20 shrink-0 sm:w-28 print:hidden">
-        <nav aria-label="القائمة الرئيسية" className="fixed inset-y-0 left-0 z-40 w-20 border-r-2 border-gold bg-sidebar sm:w-28">
-          <ul className="flex flex-col items-center gap-6 pt-24">
-            {NAV.map(({ to, label, Icon }) => {
-              const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
-              return (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    search={to === "/" ? { view: "cv" } : {}}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("group flex flex-col items-center gap-2 rounded-lg text-sm font-semibold text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:text-base", active && "text-gold")}
-                  >
-                    <span className={cn("grid size-14 place-items-center rounded-full border-2 border-gold text-gold transition-colors group-hover:bg-sidebar-accent sm:size-16", active && "bg-gold text-gold-foreground group-hover:bg-gold")}>
-                      <Icon className="size-7" />
-                    </span>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </aside>
     </div>
   );
 }

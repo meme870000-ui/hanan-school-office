@@ -12,7 +12,7 @@ import { countDone, evidenceCategory, looseCategory, percentDone, type EvidenceI
 import { addFileAttachment, deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
 import { cn } from "@/lib/utils";
 
-const FRAME = "rounded-2xl border-2 border-primary bg-card shadow-sm outline outline-1 -outline-offset-[6px] outline-gold";
+const FRAME = "frame-elegant";
 
 export function useFilled() {
   const { items } = useAttachments();
@@ -22,7 +22,7 @@ export function useFilled() {
 
 export function OverallCard({ percent }: { percent: number }) {
   return (
-    <section aria-label="نسبة الإنجاز الكلي" className="rounded-2xl border-2 border-gold bg-primary p-6 text-primary-foreground">
+    <section aria-label="نسبة الإنجاز الكلي" className="rail rounded-[1.125rem] border border-gold p-6 text-primary-foreground shadow-lg shadow-primary/15">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-2xl font-bold text-gold">نسبة الإنجاز الكلي</h2>
         <p className="font-sans text-4xl font-bold text-gold">{percent}%</p>
@@ -45,8 +45,8 @@ function Ring({ percent }: { percent: number }) {
   return (
     <span className="relative grid size-[4.5rem] shrink-0 place-items-center">
       <svg viewBox="0 0 72 72" aria-hidden className="absolute inset-0 -rotate-90">
-        <circle cx="36" cy="36" r="30" fill="none" stroke="var(--gold-soft)" strokeWidth="7" />
-        <circle cx="36" cy="36" r="30" fill="none" stroke="var(--gold)" strokeWidth="7" strokeDasharray={length} strokeDashoffset={length * (1 - percent / 100)} strokeLinecap={percent ? "round" : "butt"} />
+        <circle cx="36" cy="36" r="30" fill="none" stroke="var(--gold-soft)" strokeWidth="6" />
+        <circle cx="36" cy="36" r="30" fill="none" stroke="var(--gold)" strokeWidth="6" strokeDasharray={length} strokeDashoffset={length * (1 - percent / 100)} strokeLinecap={percent ? "round" : "butt"} />
       </svg>
       <span className="font-sans text-base font-bold text-primary">{percent}%</span>
     </span>

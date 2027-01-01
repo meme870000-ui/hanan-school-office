@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CompetenciesRouteImport } from './routes/competencies'
+import { Route as CorrespondenceRouteImport } from './routes/correspondence'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as AchievementsIndexRouteImport } from './routes/achievements.index'
+import { Route as AchievementsCategoryRouteImport } from './routes/achievements.$category'
+import { Route as TasksIndexRouteImport } from './routes/tasks.index'
+import { Route as TasksCategoryRouteImport } from './routes/tasks.$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompetenciesRoute = CompetenciesRouteImport.update({
+  id: '/competencies',
+  path: '/competencies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CorrespondenceRoute = CorrespondenceRouteImport.update({
+  id: '/correspondence',
+  path: '/correspondence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AchievementsIndexRoute = AchievementsIndexRouteImport.update({
+  id: '/achievements/',
+  path: '/achievements/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AchievementsCategoryRoute = AchievementsCategoryRouteImport.update({
+  id: '/achievements/$category',
+  path: '/achievements/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksIndexRoute = TasksIndexRouteImport.update({
+  id: '/tasks/',
+  path: '/tasks/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksCategoryRoute = TasksCategoryRouteImport.update({
+  id: '/tasks/$category',
+  path: '/tasks/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/competencies': typeof CompetenciesRoute
+  '/correspondence': typeof CorrespondenceRoute
+  '/dashboard': typeof DashboardRoute
+  '/settings': typeof SettingsRoute
+  '/achievements/$category': typeof AchievementsCategoryRoute
+  '/tasks/$category': typeof TasksCategoryRoute
+  '/achievements/': typeof AchievementsIndexRoute
+  '/tasks/': typeof TasksIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/competencies': typeof CompetenciesRoute
+  '/correspondence': typeof CorrespondenceRoute
+  '/dashboard': typeof DashboardRoute
+  '/settings': typeof SettingsRoute
+  '/achievements/$category': typeof AchievementsCategoryRoute
+  '/tasks/$category': typeof TasksCategoryRoute
+  '/achievements': typeof AchievementsIndexRoute
+  '/tasks': typeof TasksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/competencies': typeof CompetenciesRoute
+  '/correspondence': typeof CorrespondenceRoute
+  '/dashboard': typeof DashboardRoute
+  '/settings': typeof SettingsRoute
+  '/achievements/$category': typeof AchievementsCategoryRoute
+  '/tasks/$category': typeof TasksCategoryRoute
+  '/achievements/': typeof AchievementsIndexRoute
+  '/tasks/': typeof TasksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/competencies'
+    | '/correspondence'
+    | '/dashboard'
+    | '/settings'
+    | '/achievements/$category'
+    | '/tasks/$category'
+    | '/achievements/'
+    | '/tasks/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/competencies'
+    | '/correspondence'
+    | '/dashboard'
+    | '/settings'
+    | '/achievements/$category'
+    | '/tasks/$category'
+    | '/achievements'
+    | '/tasks'
+  id:
+    | '__root__'
+    | '/'
+    | '/competencies'
+    | '/correspondence'
+    | '/dashboard'
+    | '/settings'
+    | '/achievements/$category'
+    | '/tasks/$category'
+    | '/achievements/'
+    | '/tasks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompetenciesRoute: typeof CompetenciesRoute
+  CorrespondenceRoute: typeof CorrespondenceRoute
+  DashboardRoute: typeof DashboardRoute
+  SettingsRoute: typeof SettingsRoute
+  AchievementsCategoryRoute: typeof AchievementsCategoryRoute
+  TasksCategoryRoute: typeof TasksCategoryRoute
+  AchievementsIndexRoute: typeof AchievementsIndexRoute
+  TasksIndexRoute: typeof TasksIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/competencies': {
+      id: '/competencies'
+      path: '/competencies'
+      fullPath: '/competencies'
+      preLoaderRoute: typeof CompetenciesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/correspondence': {
+      id: '/correspondence'
+      path: '/correspondence'
+      fullPath: '/correspondence'
+      preLoaderRoute: typeof CorrespondenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/achievements/': {
+      id: '/achievements/'
+      path: '/achievements'
+      fullPath: '/achievements/'
+      preLoaderRoute: typeof AchievementsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/achievements/$category': {
+      id: '/achievements/$category'
+      path: '/achievements/$category'
+      fullPath: '/achievements/$category'
+      preLoaderRoute: typeof AchievementsCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks/': {
+      id: '/tasks/'
+      path: '/tasks'
+      fullPath: '/tasks/'
+      preLoaderRoute: typeof TasksIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks/$category': {
+      id: '/tasks/$category'
+      path: '/tasks/$category'
+      fullPath: '/tasks/$category'
+      preLoaderRoute: typeof TasksCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompetenciesRoute: CompetenciesRoute,
+  CorrespondenceRoute: CorrespondenceRoute,
+  DashboardRoute: DashboardRoute,
+  SettingsRoute: SettingsRoute,
+  AchievementsCategoryRoute: AchievementsCategoryRoute,
+  TasksCategoryRoute: TasksCategoryRoute,
+  AchievementsIndexRoute: AchievementsIndexRoute,
+  TasksIndexRoute: TasksIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

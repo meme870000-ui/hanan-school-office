@@ -62,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <li>
         <Link
           to={to}
+          search={to === "/" ? { view: "cv" } : {}}
           onClick={closeOnMobile}
           title={label}
           aria-current={active ? "page" : undefined}

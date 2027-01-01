@@ -207,6 +207,8 @@ export function describeStorageKey(key: string): {
   const ach = ACHIEVEMENT_CATEGORIES.find((c) => c.storageKey === key);
   if (ach)
     return { title: ach.title, group: "إنجازاتي", to: "/achievements/$category", category: ach.slug };
+  if (key.startsWith("performance."))
+    return { title: "شواهد الأداء", group: "الأهداف والجدارات", to: "/competencies" };
   if (key === "competencies") return { title: "جداراتي", group: "جداراتي", to: "/competencies" };
   if (key === "correspondence")
     return { title: "مساعد المراسلات", group: "مساعد المراسلات", to: "/correspondence" };

@@ -167,9 +167,12 @@ function Preview({ item }: { item: Attachment }) {
 export function AttachmentManager({
   category,
   title = "المرفقات",
+  renderExtra,
 }: {
   category: string;
   title?: string;
+  /** محتوى إضافي تحت كل مرفق، ويُلزم طريقة عرض القائمة */
+  renderExtra?: (item: Attachment) => React.ReactNode;
 }) {
   const { items, status } = useAttachments(category);
   const [query, setQuery] = useState("");
@@ -368,7 +371,7 @@ export function AttachmentManager({
               ))}
             </SelectContent>
           </Select>
-          <div className="flex rounded-md border border-input bg-card p-0.5" role="group" aria-label="طريقة العرض">
+          {!renderExtra && <div className="flex rounded-md border border-input bg-card p-0.5" role="group" aria-label="طريقة العرض">
             <Button
               variant={view === "list" ? "default" : "ghost"}
               size="icon-sm"
@@ -387,7 +390,7 @@ export function AttachmentManager({
             >
               <LayoutGrid />
             </Button>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -404,7 +407,7 @@ export function AttachmentManager({
         <p className="py-6 text-center text-sm text-muted-foreground">لا توجد نتائج مطابقة للبحث.</p>
       )}
 
-      {view === "list" ? (
+      {renderExtra || view === "list" ? (
         <ul className="divide-y divide-border">
           {shown.map((a) => (
             <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -416,6 +419,7 @@ export function AttachmentManager({
                 <p className="truncate text-xs text-muted-foreground">{meta(a)}</p>
               </div>
               <div className="col-span-2 justify-self-end sm:col-span-1">{actions(a)}</div>
+              {renderExtra && <div className="col-span-full mt-1">{renderExtra(a)}</div>}
             </li>
           ))}
         </ul>

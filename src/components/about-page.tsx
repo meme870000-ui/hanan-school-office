@@ -7,13 +7,14 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { UploadButton } from "@/components/upload-button";
 import { KIND_LABEL, formatBytes } from "@/lib/attachment-rules";
-import { deleteAttachment, useAttachments, useBlobUrl, type Attachment } from "@/lib/idb";
+import { deleteAttachment, useAttachments, useCanEdit, type Attachment } from "@/lib/cloud";
 
 const CATEGORY = "cv";
 
 function FileCard({ file }: { file: Attachment }) {
   const [asking, setAsking] = useState(false);
-  const image = useBlobUrl(file.kind === "image" ? file.blob : undefined);
+  const image = file.kind === "image" ? file.src : undefined;
+  const canEdit = useCanEdit();
   const Icon = KIND_ICON[file.kind];
   async function remove() {
     setAsking(false);
@@ -32,9 +33,9 @@ function FileCard({ file }: { file: Attachment }) {
       <div className="flex flex-wrap gap-2 print:hidden">
         <Button type="button" className="border border-gold text-gold" onClick={() => openAttachment(file)}><ExternalLink /> فتح</Button>
         {file.kind !== "link" && <Button type="button" variant="outline" className="border-gold text-primary" onClick={() => downloadAttachment(file)}><Download /> تنزيل</Button>}
-        <Button type="button" variant="ghost" size="icon" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>
+        {canEdit && <Button type="button" variant="ghost" size="icon" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>}
       </div>
-      <ConfirmDialog open={asking} title="حذف الملف؟" description={`سيُحذف «${file.name}» نهائيًا من هذا الجهاز.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
+      <ConfirmDialog open={asking} title="حذف الملف؟" description={`سيُحذف «${file.name}» نهائيًا من المنصة.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
     </li>
   );
 }

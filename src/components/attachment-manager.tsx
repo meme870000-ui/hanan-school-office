@@ -47,15 +47,13 @@ import {
   formatDate,
   normalizeLink,
 } from "@/lib/attachment-rules";
-import { downloadBlob } from "@/lib/export-word";
 import {
   addFileAttachment,
   addLinkAttachment,
   deleteAttachment,
   useAttachments,
-  useBlobUrl,
   type Attachment,
-} from "@/lib/idb";
+} from "@/lib/cloud";
 import { cn } from "@/lib/utils";
 
 type SortKey = "newest" | "oldest" | "name" | "size";
@@ -75,43 +73,27 @@ export const KIND_ICON: Record<Attachment["kind"], LucideIcon> = {
   link: Link2,
 };
 
-export function openAttachment(a: Attachment) {
-  if (a.kind === "link" && a.url) {
-    window.open(a.url, "_blank", "noopener,noreferrer");
-    return;
-  }
-  if (!a.blob) return;
-  // الملفات النصية تُفتح كنص خام دائمًا
-  const blob =
-    a.kind === "text" ? new Blob([a.blob], { type: "text/plain;charset=utf-8" }) : a.blob;
-  const url = URL.createObjectURL(blob);
-  // رابط عادي دون noopener: سفاري لا يفتح الملفات المحلية معه
+function follow(href: string) {
   const link = document.createElement("a");
-  link.href = url;
+  link.href = href;
   link.target = "_blank";
-  link.rel = "opener";
+  link.rel = "noopener noreferrer";
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 300_000);
+}
+
+export function openAttachment(a: Attachment) {
+  const href = a.kind === "link" ? a.url : a.src;
+  if (href) follow(href);
 }
 
 export function downloadAttachment(a: Attachment) {
-  if (!a.blob) return;
-  // في الجوال تُفتح قائمة المشاركة وفيها «حفظ في الملفات»، لأن التنزيل المباشر لا يعمل في كل متصفحاته
-  const file = new File([a.blob], a.name, { type: a.blob.type || a.mime });
-  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    const blob = a.blob;
-    navigator.share({ files: [file] }).catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) downloadBlob(blob, a.name);
-    });
-    return;
-  }
-  downloadBlob(a.blob, a.name);
+  if (a.src) follow(`${a.src}&download=${encodeURIComponent(a.name)}`);
 }
 
 function Thumb({ item, className }: { item: Attachment; className?: string }) {
-  const url = useBlobUrl(item.kind === "image" ? item.blob : undefined);
+  const url = item.kind === "image" ? item.src : undefined;
   const Icon = KIND_ICON[item.kind];
   if (url)
     return <img src={url} alt="" loading="lazy" className={cn("object-cover", className)} />;
@@ -123,15 +105,14 @@ function Thumb({ item, className }: { item: Attachment; className?: string }) {
 }
 
 function Preview({ item }: { item: Attachment }) {
-  const url = useBlobUrl(item.kind === "image" || item.kind === "pdf" ? item.blob : undefined);
+  const url = item.kind === "image" || item.kind === "pdf" ? item.src : undefined;
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
-    if (item.kind !== "text" || !item.blob) return;
+    if (item.kind !== "text" || !item.src) return;
     let cancelled = false;
-    item.blob
-      .slice(0, 200_000)
-      .text()
-      .then((t) => !cancelled && setText(t))
+    fetch(item.src)
+      .then((r) => r.text())
+      .then((t) => !cancelled && setText(t.slice(0, 200_000)))
       .catch(() => !cancelled && setText(""));
     return () => {
       cancelled = true;
@@ -230,7 +211,7 @@ export function AttachmentManager({
         continue;
       }
       try {
-        await addFileAttachment(category, file, check.kind);
+        await addFileAttachment(category, file);
         added++;
       } catch {
         rejected.push(`${file.name}: تعذّر الحفظ (قد تكون مساحة التخزين ممتلئة)`);

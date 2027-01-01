@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { exportWord } from "@/lib/export-word";
-import { useAssetUrl, useAttachments } from "@/lib/idb";
+import { useAttachments } from "@/lib/cloud";
+import { useAssetUrl } from "@/lib/idb";
 import { DEFAULT_SETTINGS, LOGO_ASSET, SETTINGS_KEY, useStored } from "@/lib/local-store";
 import { LETTER_TYPES, buildPrompt, type LetterType } from "@/lib/prompt-builder";
 

@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { UploadButton } from "@/components/upload-button";
 import { Button } from "@/components/ui/button";
 import { countDone, belongsTo, evidenceCategory, percentDone, type EvidenceItem, type PerformanceItem } from "@/lib/evidence";
-import { deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
+import { deleteAttachment, useAttachments, useCanEdit, type Attachment } from "@/lib/cloud";
 import { cn } from "@/lib/utils";
 
 const FRAME = "frame-elegant";
@@ -69,6 +69,7 @@ export function ItemCard({ item, filled, to }: { item: PerformanceItem; filled: 
 function FileRow({ file }: { file: Attachment }) {
   const [asking, setAsking] = useState(false);
   const Icon = KIND_ICON[file.kind];
+  const canEdit = useCanEdit();
   async function remove() {
     setAsking(false);
     try { await deleteAttachment(file.id); toast.success("تم حذف الشاهد"); } catch { toast.error("تعذّر حذف الشاهد"); }
@@ -80,9 +81,9 @@ function FileRow({ file }: { file: Attachment }) {
       <span className="flex shrink-0 print:hidden">
         <Button type="button" variant="ghost" size="icon-sm" title="فتح" aria-label={"فتح " + file.name} onClick={() => openAttachment(file)}><ExternalLink /></Button>
         {file.kind !== "link" && <Button type="button" variant="ghost" size="icon-sm" title="تنزيل" aria-label={"تنزيل " + file.name} onClick={() => downloadAttachment(file)}><Download /></Button>}
-        <Button type="button" variant="ghost" size="icon-sm" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>
+        {canEdit && <Button type="button" variant="ghost" size="icon-sm" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>}
       </span>
-      <ConfirmDialog open={asking} title="حذف الشاهد؟" description={`سيُحذف «${file.name}» نهائيًا من هذا الجهاز.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
+      <ConfirmDialog open={asking} title="حذف الشاهد؟" description={`سيُحذف «${file.name}» نهائيًا من المنصة.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
     </li>
   );
 }
@@ -94,16 +95,17 @@ export function FileList({ title, files }: { title: string; files: Attachment[] 
 
 function EvidenceCard({ number, evidence, category, files }: { number: number; evidence: EvidenceItem; category: string; files: Attachment[] }) {
   const done = files.length > 0;
+  const canEdit = useCanEdit();
   return (
     <li className={cn(FRAME, "break-inside-avoid space-y-4 p-5")}>
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-sans text-lg font-bold text-gold">{number}</span>
         <h2 className="min-w-0 flex-1 pt-1 text-xl font-bold leading-snug text-primary">{evidence.title}</h2>
       </div>
-      <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
+      {canEdit && <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
         <h3 className="font-sans font-bold text-gold-ink">المطلوب</h3>
         <ul className="mt-1 list-disc space-y-1 ps-5 leading-relaxed marker:text-gold">{evidence.need.map((n) => <li key={n}>{n}</li>)}</ul>
-      </div>
+      </div>}
       <div className="space-y-3">
         <UploadButton category={category} label={"تحميل ملف: " + evidence.title} text={done ? "تحميل ملف آخر" : "تحميل الملف"} className="flex h-12 w-full" />
         <p className={cn("flex items-center gap-2 font-semibold", done ? "text-teal" : "text-destructive")}>

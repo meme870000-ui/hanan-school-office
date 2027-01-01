@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/app-shell";
 import { KIND_ICON, downloadAttachment, openAttachment } from "@/components/attachment-manager";
 import { Button } from "@/components/ui/button";
 import { KIND_LABEL, formatBytes, formatDate } from "@/lib/attachment-rules";
-import { useAttachments, type Attachment } from "@/lib/idb";
+import { useAttachments, type Attachment } from "@/lib/cloud";
 import {
   EMPTY_RECORDS,
   readStored,

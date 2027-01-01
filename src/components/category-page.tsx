@@ -4,7 +4,7 @@ import { ChevronLeft, FolderOpen } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { AttachmentManager } from "@/components/attachment-manager";
 import { RecordsPanel } from "@/components/records-panel";
-import { useAttachments } from "@/lib/idb";
+import { useAttachments } from "@/lib/cloud";
 import { EMPTY_RECORDS, recordsKey, useStored, type RecordItem } from "@/lib/local-store";
 import type { CategoryDef } from "@/lib/sections";
 

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ComponentType, ReactNode } from "react";
 
+import { CloudBar } from "@/components/cloud-bar";
 import { AboutIcon, CompetenciesIcon, InitiativesIcon } from "@/components/nav-icons";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main className="relative min-w-0 flex-1">
           <div className="relative mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:p-0">
+            <CloudBar />
             {children}
           </div>
         </main>

@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { AppShell } from "@/components/app-shell";
+import { useCloud } from "@/lib/cloud";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -123,6 +124,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useCloud(); // يلتقط الرابط الخاص من أي صفحة، ومنها الغلاف
   const cover = useLocation({
     select: (location) => location.pathname === "/" && location.search.view !== "cv",
   });

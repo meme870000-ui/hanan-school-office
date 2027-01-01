@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ACCEPT_ATTR, checkFile } from "@/lib/attachment-rules";
-import { addFileAttachment } from "@/lib/idb";
+import { addFileAttachment, useCanEdit } from "@/lib/cloud";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
  */
 export function UploadButton({ category, label, text, className }: { category: string; label: string; text: string; className?: string }) {
   const [busy, setBusy] = useState(false);
+  const canEdit = useCanEdit();
   async function upload(picked: File[]) {
     if (!picked.length) return;
     setBusy(true);
@@ -19,15 +20,16 @@ export function UploadButton({ category, label, text, className }: { category: s
     for (const file of picked) {
       const check = checkFile(file);
       if (!check.ok) { toast.error(`${file.name}: ${check.reason}`); continue; }
-      try { await addFileAttachment(category, file, check.kind); added++; }
+      try { await addFileAttachment(category, file); added++; }
       catch (error) {
-        const full = error instanceof DOMException && error.name === "QuotaExceededError";
-        toast.error(`${file.name}: ${full ? "مساحة التخزين ممتلئة" : "تعذّر الحفظ. افتحي المنصة في متصفح سفاري أو كروم دون وضع التصفح الخاص"}`, { duration: 9000 });
+        console.error(error);
+        toast.error(`${file.name}: لم يُحفظ. تأكدي من الاتصال ثم أعيدي المحاولة`, { duration: 9000 });
       }
     }
     setBusy(false);
     if (added) toast.success(added === 1 ? "تم حفظ الملف" : `تم حفظ الملفات، وعددها ${added}`);
   }
+  if (!canEdit) return null;
   return (
     <span className={cn("relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg border border-gold bg-primary px-4 text-base font-medium text-gold transition-colors focus-within:ring-2 focus-within:ring-gold focus-within:ring-offset-2 hover:bg-ink-deep print:hidden", busy && "opacity-60", className)}>
       <Upload aria-hidden className="size-5" />

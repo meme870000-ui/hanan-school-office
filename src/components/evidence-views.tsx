@@ -104,7 +104,12 @@ function EvidenceCard({ number, evidence, category, files }: { number: number; e
       </div>
       {canEdit && <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
         <h3 className="font-sans font-bold text-gold-ink">المطلوب</h3>
-        <ul className="mt-1 list-disc space-y-1 ps-5 leading-relaxed marker:text-gold">{evidence.need.map((n) => <li key={n}>{n}</li>)}</ul>
+        <ol className="mt-3 space-y-2.5">{evidence.need.map((n, i) => (
+          <li key={n} className="flex items-center gap-3">
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-gold font-sans text-base font-bold text-gold-foreground">{i + 1}</span>
+            <span className="text-lg font-semibold text-gold-ink">{n}</span>
+          </li>
+        ))}</ol>
       </div>}
       <div className="space-y-3">
         <UploadButton category={category} label={"تحميل ملف: " + evidence.title} text={done ? "تحميل ملف آخر" : "تحميل الملف"} className="flex h-12 w-full" />

@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -122,14 +123,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const cover = useLocation({
+    select: (location) => location.pathname === "/" && location.search.view !== "cv",
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <DirectionProvider dir="rtl">
-        <AppShell>
-          <Outlet />
-        </AppShell>
+        {cover ? <Outlet /> : <AppShell><Outlet /></AppShell>}
         <Toaster position="top-center" dir="rtl" richColors closeButton />
       </DirectionProvider>
     </QueryClientProvider>

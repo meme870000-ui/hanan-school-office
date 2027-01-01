@@ -250,3 +250,60 @@
     max-width: none !important;
   }
 }
+
+/* بريق ذهبي متحرك على شعار الغلاف. الشعار دائرة تشغل 92% من مربعه. */
+.logo-rim,
+.logo-sweep {
+  position: absolute;
+  inset: 4%;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.logo-rim {
+  background: conic-gradient(from 0deg, transparent 0 62%, rgb(255 226 150 / 0.55) 76%, #fffbe9 82%, rgb(255 226 150 / 0.55) 88%, transparent 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 91.5%, #000 92.5%);
+  mask: radial-gradient(closest-side, transparent 91.5%, #000 92.5%);
+  animation: logo-rim 5s linear infinite;
+}
+.logo-sweep {
+  overflow: hidden;
+  isolation: isolate;
+}
+.logo-sweep::before {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgb(240 178 62 / 0.3) 28%, rgb(255 214 112 / 0.62) 50%, rgb(240 178 62 / 0.3) 72%, transparent);
+  transform: translateX(-160%) rotate(18deg);
+  animation: logo-sweep 4.5s ease-in-out infinite;
+}
+.logo-spark {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, #fffdf2, rgb(255 226 150 / 0.55) 30%, transparent 62%),
+    radial-gradient(50% 5% at 50% 50%, #fff3c9, transparent),
+    radial-gradient(5% 50% at 50% 50%, #fff3c9, transparent);
+  opacity: 0;
+  animation: logo-spark 4.4s ease-in-out infinite;
+}
+@keyframes logo-rim {
+  to { transform: rotate(360deg); }
+}
+@keyframes logo-sweep {
+  0%, 15% { transform: translateX(-160%) rotate(18deg); }
+  65%, 100% { transform: translateX(330%) rotate(18deg); }
+}
+@keyframes logo-spark {
+  0%, 30%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  14% { opacity: 1; transform: scale(1) rotate(35deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-rim,
+  .logo-sweep::before,
+  .logo-spark { animation: none; }
+  .logo-sweep::before { opacity: 0; }
+}

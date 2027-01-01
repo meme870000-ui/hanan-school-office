@@ -3,8 +3,8 @@ import { ArrowLeft } from "lucide-react";
 
 export function WelcomeCover() {
   return (
-    <main dir="rtl" className="gold-metal min-h-dvh p-3 sm:p-4">
-      <section aria-labelledby="welcome-title" className="mx-auto grid min-h-[calc(100dvh-1.5rem)] place-items-center rounded-md border-2 border-primary bg-background outline outline-1 -outline-offset-[10px] outline-gold px-5 py-8 text-center text-primary sm:min-h-[calc(100dvh-2rem)]">
+    <main dir="rtl" className="gold-metal min-h-dvh p-[18px] sm:p-6">
+      <section aria-labelledby="welcome-title" className="mx-auto grid min-h-[calc(100dvh-36px)] place-items-center rounded-md border-2 border-primary bg-background outline outline-1 -outline-offset-[10px] outline-gold px-5 py-8 text-center text-primary sm:min-h-[calc(100dvh-3rem)]">
         <div className="w-full max-w-2xl">
           <Link to="/" search={{ view: "cv" }} aria-label="دخول المنصة عبر الشعار" className="mx-auto block w-[min(44vw,26dvh,16rem)] rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
             <span className="logo-shine relative block">

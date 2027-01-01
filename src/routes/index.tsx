@@ -27,12 +27,15 @@ import { MAX_FILE_BYTES } from "@/lib/attachment-rules";
 import { putAsset, removeAsset, useAssetUrl } from "@/lib/idb";
 import { PHOTO_ASSET, newId, useStored } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
+import { WelcomeCover } from "@/components/welcome-cover";
 
 // الصفحة الأولى: السيرة الذاتية.
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { view?: "cv" } =>
+    search.view === "cv" ? { view: "cv" } : {},
   head: () => ({
     meta: [
-      { title: "السيرة الذاتية | منصة حنان" },
+      { title: "منصة حنان الإدارية" },
       { name: "description", content: "السيرة الذاتية للأستاذة حنان الجاسر: تحرير البيانات والبنود والطباعة." },
       { property: "og:title", content: "السيرة الذاتية | منصة حنان" },
       { property: "og:description", content: "السيرة الذاتية للأستاذة حنان الجاسر: تحرير البيانات والبنود والطباعة." },
@@ -40,8 +43,12 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: CvPage,
+  component: HomePage,
 });
+
+function HomePage() {
+  return Route.useSearch().view === "cv" ? <CvPage /> : <WelcomeCover />;
+}
 
 type CvItem = { id: string; text: string };
 type CvSection = { id: string; title: string; items: CvItem[] };

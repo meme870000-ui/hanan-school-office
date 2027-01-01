@@ -23,16 +23,16 @@ const goals = [
 ] as const;
 
 const competencies = [
-  { id:"responsibility", title:"المسؤولية", description:"الالتزام بأداء المهام والمسؤوليات الوظيفية بكفاءة ودقة، وتحمل مسؤولية النتائج، والحرص على إنجاز الأعمال في الوقت المحدد.", practices:["الالتزام بالدوام الرسمي والأنظمة والتعليمات.","إنجاز المهام الإدارية وفق الخطط المحددة.","متابعة الأعمال والتأكد من اكتمالها ودقتها.","المحافظة على سرية المعلومات والوثائق.","تحمل مسؤولية المهام الموكلة ومعالجة الملاحظات."], evidence:["سجلات متابعة الأعمال","تقارير الإنجاز","نماذج المهام المنجزة","سجلات الحضور والانصراف"] },
-  { id:"teamwork", title:"العمل الجماعي", description:"التعاون الفعّال مع الزملاء والمشاركة في تحقيق الأهداف المشتركة وتعزيز بيئة عمل إيجابية.", practices:["التعاون مع فريق العمل لإنجاز المهام المشتركة.","المشاركة في اللجان وفرق العمل.","تبادل الخبرات والمعارف مع الزملاء.","المساهمة في تنظيم الفعاليات والأنشطة المدرسية.","تقديم الدعم والمساندة للزملاء عند الحاجة."], evidence:["محاضر الاجتماعات","قرارات تشكيل اللجان","تقارير المشاركة في الأنشطة","شهادات الشكر والتقدير"] },
-  { id:"adaptability", title:"المرونة للتغيير", description:"القدرة على التكيف مع المتغيرات الوظيفية والتعامل الإيجابي مع المستجدات وتطوير أساليب العمل بما يحقق الكفاءة والجودة.", practices:["التكيف مع التحديثات في الأنظمة الإلكترونية.","الاستجابة الإيجابية للتعليمات والإجراءات الجديدة.","تقبل الملاحظات والاستفادة منها في تحسين الأداء.","إعادة ترتيب أولويات العمل وفق المستجدات.","اكتساب مهارات جديدة لمواكبة التطورات الإدارية."], evidence:["شهادات الدورات التدريبية","تقارير تطبيق الإجراءات الجديدة","نماذج تطوير أساليب العمل","توثيق استخدام الأنظمة الإلكترونية"] },
-  { id:"initiative", title:"المبادرة", description:"القدرة على تقديم الأفكار والمقترحات الإبداعية والمبادرة إلى تنفيذ الأعمال التي تسهم في تطوير الأداء وتحسين بيئة العمل.", practices:["اقتراح حلول لتسهيل الإجراءات الإدارية.","المبادرة إلى تنظيم الملفات والسجلات إلكترونيًا.","تقديم أفكار تطويرية لتحسين جودة العمل.","المشاركة في تنفيذ المبادرات المدرسية.","استباق المشكلات الإدارية ووضع الحلول المناسبة."], evidence:["نماذج المبادرات المنفذة","تقارير التحسين والتطوير","صور توثيقية للأعمال المنجزة","نماذج المقترحات التطويرية"] },
+  { id:"responsibility", title:"المسؤولية", description:"الالتزام بأداء المهام والمسؤوليات الوظيفية بكفاءة ودقة، وتحمل مسؤولية النتائج، والحرص على إنجاز الأعمال في الوقت المحدد.", practices:["الالتزام بالدوام الرسمي والأنظمة والتعليمات.","إنجاز المهام الإدارية وفق الخطط المحددة.","متابعة الأعمال والتأكد من اكتمالها ودقتها.","المحافظة على سرية المعلومات والوثائق.","تحمل مسؤولية المهام الموكلة ومعالجة الملاحظات."], evidence:["سجلات متابعة الأعمال","تقارير الإنجاز","نماذج المهام المنجزة","سجلات الحضور والانصراف"], strongEvidence:["كشف بالمهام المسندة فيه تاريخ الطلب وتاريخ الإنجاز","نسبة ما أُنجز في موعده","تقرير الحضور من النظام الرسمي"], template:"أنجزت ........ بتاريخ ........، وعددها ........، قبل الموعد المحدد وهو ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"teamwork", title:"العمل الجماعي", description:"التعاون الفعّال مع الزملاء والمشاركة في تحقيق الأهداف المشتركة وتعزيز بيئة عمل إيجابية.", practices:["التعاون مع فريق العمل لإنجاز المهام المشتركة.","المشاركة في اللجان وفرق العمل.","تبادل الخبرات والمعارف مع الزملاء.","المساهمة في تنظيم الفعاليات والأنشطة المدرسية.","تقديم الدعم والمساندة للزملاء عند الحاجة."], evidence:["محاضر الاجتماعات","قرارات تشكيل اللجان","تقارير المشاركة في الأنشطة","شهادات الشكر والتقدير"], strongEvidence:["قرار تشكيل اللجنة وفيه الاسم والمهمة المسندة","نموذج مما سُلّم فعلًا ضمن عمل اللجنة","إفادة من رئيسة اللجنة"], template:"شاركت في ........ بتاريخ ........، وكانت مهمتي ........، وسلّمت ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"adaptability", title:"المرونة للتغيير", description:"القدرة على التكيف مع المتغيرات الوظيفية والتعامل الإيجابي مع المستجدات وتطوير أساليب العمل بما يحقق الكفاءة والجودة.", practices:["التكيف مع التحديثات في الأنظمة الإلكترونية.","الاستجابة الإيجابية للتعليمات والإجراءات الجديدة.","تقبل الملاحظات والاستفادة منها في تحسين الأداء.","إعادة ترتيب أولويات العمل وفق المستجدات.","اكتساب مهارات جديدة لمواكبة التطورات الإدارية."], evidence:["شهادات الدورات التدريبية","تقارير تطبيق الإجراءات الجديدة","نماذج تطوير أساليب العمل","توثيق استخدام الأنظمة الإلكترونية"], strongEvidence:["شهادة الدورة ومعها نموذج عمل طُبّق فيه ما ورد فيها","ملاحظة وُجّهت وما عُدّل بعدها","سجل حُوّل من ورقي إلى إلكتروني مع العدد والتاريخ"], template:"عند تطبيق ........ بتاريخ ........، تعلّمت ........ وعدّلت طريقة العمل في ........، ونتج عن ذلك ........ (مرفق ....)." },
+  { id:"initiative", title:"المبادرة", description:"القدرة على تقديم الأفكار والمقترحات الإبداعية والمبادرة إلى تنفيذ الأعمال التي تسهم في تطوير الأداء وتحسين بيئة العمل.", practices:["اقتراح حلول لتسهيل الإجراءات الإدارية.","المبادرة إلى تنظيم الملفات والسجلات إلكترونيًا.","تقديم أفكار تطويرية لتحسين جودة العمل.","المشاركة في تنفيذ المبادرات المدرسية.","استباق المشكلات الإدارية ووضع الحلول المناسبة."], evidence:["نماذج المبادرات المنفذة","تقارير التحسين والتطوير","صور توثيقية للأعمال المنجزة","نماذج المقترحات التطويرية"], strongEvidence:["صفحة واحدة توضح المشكلة والمقترح وما نُفّذ والنتيجة بالأرقام","ما يثبت صاحبة الفكرة وتاريخ تقديمها","مقارنة قبل التنفيذ وبعده"], template:"لاحظت ........، فاقترحت ........ بتاريخ ........، ونُفّذ ........، وكانت النتيجة ........ بعد أن كانت ........ (مرفق ....)." },
 ];
 
 type Values = Record<string, string>;
 const EMPTY: Values = {};
-function PerformanceCard({ id, title, description, practices, evidence }: {
-  id: string; title: string; description: string; practices?: string[]; evidence?: string[];
+function PerformanceCard({ id, title, description, practices, evidence, strongEvidence, template }: {
+  id: string; title: string; description: string; practices?: string[]; evidence?: string[]; strongEvidence?: string[]; template?: string;
 }) {
   const [saved, setSaved] = useStored<Values>("performance." + id, EMPTY);
   const [draft, setDraft] = useState<Values | null>(null);
@@ -55,10 +55,17 @@ function PerformanceCard({ id, title, description, practices, evidence }: {
         <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">{practices.map(item => <li key={item}>{item}</li>)}</ul>
         <p className="mt-3 text-sm font-semibold">الشواهد المقترحة</p>
         <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{evidence?.map(item => <li key={item}>{item}</li>)}</ul>
+        <p className="mt-3 text-sm font-semibold">شواهد أقوى</p>
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{strongEvidence?.map(item => <li key={item}>{item}</li>)}</ul>
+        <p className="mt-3 text-sm text-muted-foreground">أخفي أسماء الطالبات وبياناتهن قبل رفع أي شاهد.</p>
       </details>}
       <form onSubmit={save} className="space-y-3">
         {practices ? <>
-          <label className="block space-y-1 text-sm"><span>مثال من العمل والنتيجة</span><Textarea value={values.example ?? ""} onChange={e => change("example", e.target.value)} /></label>
+          <label className="block space-y-1 text-sm"><span>مثال من العمل والنتيجة</span><Textarea rows={6} value={values.example ?? ""} onChange={e => change("example", e.target.value)} /></label>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="button" variant="outline" size="sm" disabled={!template || Boolean(values.example?.trim())} onClick={() => change("example", template ?? "")}>إدراج صيغة جاهزة</Button>
+            <p className="text-sm text-muted-foreground">أكملي الفراغات بما أُنجز فعلًا وله شاهد.</p>
+          </div>
           <label className="block space-y-1 text-sm"><span>خطوة التطوير القادمة</span><Input value={values.next ?? ""} onChange={e => change("next", e.target.value)} /></label>
         </> : <>
           <label className="block space-y-1 text-sm"><span>اسم الهدف</span><Input value={values.title ?? title} onChange={e => change("title", e.target.value)} /></label>
@@ -68,8 +75,10 @@ function PerformanceCard({ id, title, description, practices, evidence }: {
           <p className="text-sm text-muted-foreground">{remaining === null ? "أدخلي المستهدف والمنجز لحساب المتبقي." : "المتبقي حسب آخر حفظ: " + remaining}</p>
         </>}
         <div className="grid gap-3 sm:grid-cols-2">
-          {([["self","التقييم الذاتي"],["manager","تقييم المديرة"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><select className="block w-full rounded-md border border-input bg-background p-2" value={values[key] ?? ""} onChange={e => change(key,e.target.value)}><option value="">لم يُسجّل</option>{[1,2,3,4,5].map(score => <option key={score} value={score}>{score} من 5</option>)}</select></label>)}
+          {([["self","التقييم الذاتي"],["expected","التقييم المتوقع"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><select className="block w-full rounded-md border border-input bg-background p-2" value={values[key] ?? ""} onChange={e => change(key,e.target.value)}><option value="">لم يُسجّل</option>{[1,2,3,4,5].map(score => <option key={score} value={score}>{score} من 5</option>)}</select></label>)}
         </div>
+        <p className="text-sm text-muted-foreground">تقدير شخصي للمتابعة، والدرجة المعتمدة هي الظاهرة في نظام فارس.</p>
+        {saved.manager && <p className="text-sm text-muted-foreground">درجة سُجّلت سابقًا في خانة تقييم المديرة: {saved.manager} من 5</p>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit">حفظ البيانات</Button>
           <Button type="button" variant="outline" aria-expanded={showFiles} onClick={() => setShowFiles(!showFiles)}>{showFiles ? "إخفاء الشواهد" : "إضافة شاهد أو عرضه"}</Button>

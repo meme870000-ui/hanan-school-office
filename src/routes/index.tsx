@@ -101,7 +101,7 @@ function move<T>(list: T[], index: number, delta: number): T[] {
 
 function CvPage() {
   const [cv, setCv] = useStored<Cv>("cv", DEFAULT_CV);
-  const [mode, setMode] = useState<"edit" | "preview">("edit");
+  const [mode, setMode] = useState<"edit" | "preview">("preview");
   const photo = useAssetUrl(PHOTO_ASSET);
   const photoRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<
@@ -138,23 +138,15 @@ function CvPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="السيرة الذاتية"
-        description="تُحفظ التعديلات تلقائيًا على هذا الجهاز."
+        title="نبذة"
         actions={
           <>
-            <div className="flex rounded-md border border-input bg-card p-0.5" role="group" aria-label="وضع العرض">
-              <Button size="sm" variant={mode === "edit" ? "default" : "ghost"} aria-pressed={mode === "edit"} onClick={() => setMode("edit")}>
-                <Pencil />
-                تحرير
-              </Button>
-              <Button size="sm" variant={mode === "preview" ? "default" : "ghost"} aria-pressed={mode === "preview"} onClick={() => setMode("preview")}>
-                <Eye />
-                معاينة
-              </Button>
-            </div>
-            <Button variant="outline" onClick={() => window.print()}>
+            <Button onClick={() => setMode(mode === "edit" ? "preview" : "edit")} className="border border-gold text-gold">
+              {mode === "edit" ? <Eye /> : <Pencil />}
+              {mode === "edit" ? "عرض" : "تعديل"}
+            </Button>
+            <Button variant="outline" size="icon" aria-label="طباعة" title="طباعة" onClick={() => window.print()}>
               <Printer />
-              طباعة
             </Button>
           </>
         }
@@ -361,13 +353,13 @@ function CvPage() {
           ))}
           {!cv.summary.trim() && printable.length === 0 && (
             <p className="text-center text-sm text-muted-foreground print:hidden">
-              لم تُضف بنود بعد. انتقلي إلى «تحرير» لإضافة بياناتك.
+              اضغطي «تعديل» لإضافة النبذة والمؤهلات والخبرات.
             </p>
           )}
         </div>
       </article>
 
-      <AttachmentManager category="cv" title="مرفقات السيرة الذاتية" />
+      {mode === "edit" && <AttachmentManager category="cv" title="المرفقات" />}
 
       <ConfirmDialog
         open={!!confirm}

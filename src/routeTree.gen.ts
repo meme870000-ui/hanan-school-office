@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompetenciesRouteImport } from './routes/competencies'
 import { Route as CorrespondenceRouteImport } from './routes/correspondence'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as InitiativesRouteImport } from './routes/initiatives'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AchievementsIndexRouteImport } from './routes/achievements.index'
 import { Route as AchievementsCategoryRouteImport } from './routes/achievements.$category'
@@ -37,6 +38,11 @@ const CorrespondenceRoute = CorrespondenceRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InitiativesRoute = InitiativesRouteImport.update({
+  id: '/initiatives',
+  path: '/initiatives',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/competencies': typeof CompetenciesRoute
   '/correspondence': typeof CorrespondenceRoute
   '/dashboard': typeof DashboardRoute
+  '/initiatives': typeof InitiativesRoute
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/tasks/$category': typeof TasksCategoryRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/competencies': typeof CompetenciesRoute
   '/correspondence': typeof CorrespondenceRoute
   '/dashboard': typeof DashboardRoute
+  '/initiatives': typeof InitiativesRoute
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/tasks/$category': typeof TasksCategoryRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/competencies': typeof CompetenciesRoute
   '/correspondence': typeof CorrespondenceRoute
   '/dashboard': typeof DashboardRoute
+  '/initiatives': typeof InitiativesRoute
   '/settings': typeof SettingsRoute
   '/achievements/$category': typeof AchievementsCategoryRoute
   '/tasks/$category': typeof TasksCategoryRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/competencies'
     | '/correspondence'
     | '/dashboard'
+    | '/initiatives'
     | '/settings'
     | '/achievements/$category'
     | '/tasks/$category'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/competencies'
     | '/correspondence'
     | '/dashboard'
+    | '/initiatives'
     | '/settings'
     | '/achievements/$category'
     | '/tasks/$category'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/competencies'
     | '/correspondence'
     | '/dashboard'
+    | '/initiatives'
     | '/settings'
     | '/achievements/$category'
     | '/tasks/$category'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   CompetenciesRoute: typeof CompetenciesRoute
   CorrespondenceRoute: typeof CorrespondenceRoute
   DashboardRoute: typeof DashboardRoute
+  InitiativesRoute: typeof InitiativesRoute
   SettingsRoute: typeof SettingsRoute
   AchievementsCategoryRoute: typeof AchievementsCategoryRoute
   TasksCategoryRoute: typeof TasksCategoryRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/initiatives': {
+      id: '/initiatives'
+      path: '/initiatives'
+      fullPath: '/initiatives'
+      preLoaderRoute: typeof InitiativesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompetenciesRoute: CompetenciesRoute,
   CorrespondenceRoute: CorrespondenceRoute,
   DashboardRoute: DashboardRoute,
+  InitiativesRoute: InitiativesRoute,
   SettingsRoute: SettingsRoute,
   AchievementsCategoryRoute: AchievementsCategoryRoute,
   TasksCategoryRoute: TasksCategoryRoute,

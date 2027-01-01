@@ -198,7 +198,7 @@ export const EXTRA_STORAGE = [
 export function describeStorageKey(key: string): {
   title: string;
   group: string;
-  to: "/" | "/correspondence" | "/competencies" | "/tasks/$category" | "/achievements/$category";
+  to: "/" | "/correspondence" | "/competencies" | "/initiatives" | "/tasks/$category" | "/achievements/$category";
   category?: string;
 } {
   const task = TASK_CATEGORIES.find((c) => c.storageKey === key);
@@ -207,6 +207,8 @@ export function describeStorageKey(key: string): {
   const ach = ACHIEVEMENT_CATEGORIES.find((c) => c.storageKey === key);
   if (ach)
     return { title: ach.title, group: "إنجازاتي", to: "/achievements/$category", category: ach.slug };
+  if (key.startsWith("performance.initiative-"))
+    return { title: "شواهد المبادرات", group: "المبادرات", to: "/initiatives" };
   if (key.startsWith("performance."))
     return { title: "شواهد الأداء", group: "الأهداف والجدارات", to: "/competencies" };
   if (key === "competencies") return { title: "جداراتي", group: "جداراتي", to: "/competencies" };

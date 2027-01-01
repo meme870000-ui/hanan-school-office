@@ -7,7 +7,7 @@ export function WelcomeCover() {
       <section aria-labelledby="welcome-title" className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-4xl place-items-center border-2 border-gold bg-background outline outline-1 -outline-offset-[10px] outline-gold px-5 py-12 text-center text-primary sm:min-h-[calc(100dvh-3rem)]">
         <div className="w-full max-w-xl">
           <Link to="/" search={{ view: "cv" }} aria-label="دخول المنصة عبر الشعار" className="mx-auto block w-60 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-72">
-            <img src="/logo.svg" alt="" width={400} height={400} className="h-auto w-full" />
+            <img src="/logo-v2.svg" alt="" width={400} height={400} className="h-auto w-full" />
           </Link>
           <h1 id="welcome-title" className="mt-8 text-3xl leading-relaxed font-bold sm:text-5xl sm:leading-relaxed">أهلًا بك في منصة حنان الإدارية</h1>
           <div aria-hidden="true" className="mx-auto my-5 h-px w-24 bg-gold" />

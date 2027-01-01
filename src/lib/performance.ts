@@ -39,8 +39,8 @@ export const CRITERIA = [
 ] as const;
 export type CriterionKey = (typeof CRITERIA)[number]["key"];
 
-/** checks: ما تحقق من المعايير. units: كم يثبت الشاهد من المستهدف (للأهداف). reqs: متطلبات الجدارة التي يثبتها. */
-export type Rating = { checks?: CriterionKey[]; units?: number; reqs?: string[] };
+/** checks: ما تحقق من المعايير. units: كم يثبت الشاهد من المستهدف (للأهداف). reqs: متطلبات الجدارة التي يثبتها. slot: خانة الشاهد في البند. */
+export type Rating = { checks?: CriterionKey[]; units?: number; reqs?: string[]; slot?: number };
 export type Ratings = Record<string, Rating>;
 export type Strength = "unrated" | "weak" | "medium" | "strong";
 export const STRENGTH_LABEL: Record<Strength, string> = { unrated: "لم يُقيّم", weak: "ضعيف", medium: "متوسط", strong: "قوي" };
@@ -95,7 +95,22 @@ export function competencyProgress(competency: Competency, ratings: (Rating | un
   return { ...counts(ratings), proven, needed: required.length, percent: percentOf(proven, required.length), status };
 }
 
-export function weightedPercent(items: { weight: number; percent: number }[]): number {
-  const total = items.reduce((n, i) => n + i.weight, 0);
-  return total ? Math.round(items.reduce((n, i) => n + i.weight * i.percent, 0) / total) : 0;
+export const SLOTS = ["الشاهد الأول", "الشاهد الثاني", "الشاهد الثالث"];
+
+/** يوزع الشواهد على الخانات الثلاث: المحددة أولًا، ثم ما سبق رفعه دون خانة بترتيب إضافته */
+export function arrangeSlots<T extends { id: string; createdAt: number }>(items: T[], ratings: Ratings): { slots: (T | undefined)[]; extra: T[] } {
+  const slots: (T | undefined)[] = SLOTS.map(() => undefined);
+  const rest: T[] = [];
+  for (const item of [...items].sort((a, b) => a.createdAt - b.createdAt)) {
+    const slot = ratings[item.id]?.slot;
+    if (slot !== undefined && slot in slots && !slots[slot]) slots[slot] = item;
+    else rest.push(item);
+  }
+  const extra: T[] = [];
+  for (const item of rest) {
+    const free = slots.findIndex((x) => !x);
+    if (free >= 0) slots[free] = item;
+    else extra.push(item);
+  }
+  return { slots, extra };
 }

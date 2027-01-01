@@ -81,7 +81,7 @@ export async function addFileAttachment(
   category: string,
   file: File,
   kind: FileKind,
-): Promise<void> {
+): Promise<string> {
   const item: Attachment = {
     id: newId(),
     category,
@@ -94,6 +94,7 @@ export async function addFileAttachment(
   };
   await run(ATTACH, "readwrite", (s) => s.add(item));
   emit();
+  return item.id;
 }
 
 export async function addLinkAttachment(category: string, url: string, name: string) {

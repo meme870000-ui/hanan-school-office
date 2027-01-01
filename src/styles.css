@@ -46,6 +46,7 @@
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
   --color-teal: var(--teal);
   --color-teal-foreground: var(--teal-foreground);
   --color-teal-soft: var(--teal-soft);
@@ -102,6 +103,8 @@
   --gold: oklch(0.79 0.085 85);
   --gold-foreground: oklch(0.24 0.05 262);
   --gold-soft: oklch(0.94 0.04 88);
+  /* ذهبي داكن للنصوص على الخلفية السكرية */
+  --gold-ink: oklch(0.48 0.09 78);
   --teal: oklch(0.47 0.075 196);
   --teal-foreground: oklch(0.985 0.008 90);
   --teal-soft: oklch(0.935 0.03 196);

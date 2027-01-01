@@ -1,18 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { ChevronDown, Download, ExternalLink, Trash2, Upload } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
-import { AttachmentManager } from "@/components/attachment-manager";
-import { Bar, EvidenceRating, ProgressBlock, RequirementList } from "@/components/evidence-rating";
+import { KIND_ICON, downloadAttachment, openAttachment } from "@/components/attachment-manager";
 import { CategoryPage } from "@/components/category-page";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EvidenceRating, RequirementList } from "@/components/evidence-rating";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { COMPETENCIES, COMPETENCY_GUIDE_URL, REQUIRED_LEVEL, type Competency } from "@/lib/competencies";
-import { useAttachments, type Attachment } from "@/lib/idb";
-import { readStored, useHydrated, useStored, useStoreVersion } from "@/lib/local-store";
-import { CRITERIA, GOAL_SETS, competencyProgress, evidenceCategory, goalProgress, weightedPercent, type Ratings } from "@/lib/performance";
+import { ACCEPT_ATTR, checkFile } from "@/lib/attachment-rules";
+import { COMPETENCIES, COMPETENCY_GUIDE_URL, type Competency } from "@/lib/competencies";
+import { addFileAttachment, deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
+import { EMPTY_RECORDS, recordsKey, useStored, type RecordItem } from "@/lib/local-store";
+import { GOAL_SETS, SLOTS, arrangeSlots, evidenceCategory, type Rating, type Ratings } from "@/lib/performance";
 import { COMPETENCIES_CATEGORY } from "@/lib/sections";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/competencies")({
   head: () => ({ meta: [{ title: "الأهداف والجدارات | منصة حنان" }] }),
@@ -33,146 +37,177 @@ const competencies = COMPETENCIES.map(c => {
 type Values = Record<string, string>;
 const EMPTY: Values = {};
 const EMPTY_RATINGS: Ratings = {};
-const targetOf = (saved: Values, fallback: number) => Number(saved.target) > 0 ? Number(saved.target) : fallback;
+const SAVE_ERROR = "تعذّر الحفظ على هذا الجهاز";
 
-type Row = { id: string; title: string; weight: number; target?: number; competency?: Competency };
-const ratingsOf = (id: string, items: Attachment[], ratings: Ratings) => items.filter(a => a.category === evidenceCategory(id)).map(a => ratings[a.id]);
+type Item = {
+  id: string; title: string; description: string; weight: number; measure?: string; target?: number;
+  competency?: Competency; practices?: string[]; evidence?: string[]; strongEvidence?: string[]; template?: string;
+};
+type Shared = { items: Attachment[]; ratings: Ratings; setRatings: (next: (prev: Ratings) => Ratings) => boolean };
 
-/** تقدم بند واحد من شواهده المحفوظة */
-function rowProgress(row: Pick<Row, "id" | "target" | "competency">, saved: Values, items: Attachment[], ratings: Ratings) {
-  const own = ratingsOf(row.id, items, ratings);
-  return row.competency ? competencyProgress(row.competency, own) : goalProgress(own, targetOf(saved, row.target ?? 1));
+/** خانة شاهد واحدة: رفع، أو عرض الملف المرفوع مع فتحه وتنزيله وحذفه */
+function EvidenceSlot({ label, slot, file, item, ratings, setRatings }: { label: string; slot?: number; file?: Attachment | undefined; item: Item } & Omit<Shared, "items">) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+
+  async function upload(picked: File | undefined) {
+    if (!picked) return;
+    const check = checkFile(picked);
+    if (!check.ok) { toast.error(check.reason); return; }
+    setBusy(true);
+    try {
+      const id = await addFileAttachment(evidenceCategory(item.id), picked, check.kind);
+      if (slot !== undefined) setRatings(prev => ({ ...prev, [id]: { ...prev[id], slot } }));
+      toast.success("تم رفع " + label);
+    } catch { toast.error("تعذّر حفظ الملف، وقد تكون مساحة التخزين ممتلئة"); }
+    setBusy(false);
+  }
+  async function remove() {
+    setAsking(false);
+    if (!file) return;
+    try { await deleteAttachment(file.id); toast.success("تم حذف الشاهد"); } catch { toast.error("تعذّر حذف الشاهد"); }
+  }
+
+  if (!file) return <div className="min-w-0">
+    <input ref={input} type="file" accept={ACCEPT_ATTR} className="sr-only" tabIndex={-1} aria-label={"ملف " + label + "، " + item.title} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; void upload(f); }} />
+    <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={"رفع " + label + "، " + item.title}
+      className="flex h-full min-h-36 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gold bg-card p-4 text-primary transition-colors hover:border-primary hover:bg-gold-soft">
+      <span className="grid size-14 place-items-center rounded-full bg-primary text-gold ring-2 ring-gold ring-offset-2 ring-offset-card"><Upload className="size-6" /></span>
+      <span className="text-lg font-bold">{label}</span>
+      <span className="text-sm text-gold-ink">{busy ? "جارٍ الرفع…" : "اضغطي للرفع"}</span>
+    </button>
+  </div>;
+
+  const Icon = KIND_ICON[file.kind];
+  return <div className="flex min-w-0 flex-col gap-3 rounded-xl border-2 border-primary bg-card p-4">
+    <div className="flex items-center gap-3">
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold-soft text-primary ring-2 ring-gold"><Icon className="size-6" /></span>
+      <div className="min-w-0">
+        <p className="text-lg font-bold text-primary">{label}</p>
+        <p className="truncate text-sm text-gold-ink" title={file.name}>{file.name}</p>
+      </div>
+    </div>
+    <div className="flex justify-center gap-2 border-t border-gold/60 pt-3">
+      <Button type="button" variant="ghost" size="icon" title="فتح" aria-label={"فتح " + file.name} onClick={() => openAttachment(file)}><ExternalLink /></Button>
+      {file.kind !== "link" && <Button type="button" variant="ghost" size="icon" title="تنزيل" aria-label={"تنزيل " + file.name} onClick={() => downloadAttachment(file)}><Download /></Button>}
+      <Button type="button" variant="ghost" size="icon" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>
+    </div>
+    <EvidenceRating item={file} rating={ratings[file.id]} measure={item.measure} competency={item.competency} onChange={(next: Rating) => { if (!setRatings(prev => ({ ...prev, [file.id]: next }))) toast.error(SAVE_ERROR); }} />
+    <ConfirmDialog open={asking} title="حذف الشاهد؟" description={`سيُحذف «${file.name}» نهائيًا من هذا الجهاز.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
+  </div>;
 }
 
-function SummaryRow({ row, items, ratings }: { row: Row; items: Attachment[]; ratings: Ratings }) {
-  const { id, title, weight } = row;
-  const [saved] = useStored<Values>("performance." + id, EMPTY);
-  const progress = rowProgress(row, saved, items, ratings);
-  return <li><a href={"#item-" + id} className="block space-y-1.5 rounded-lg p-2 hover:bg-muted">
-    <span className="flex flex-wrap justify-between gap-2 text-sm"><span className="font-semibold">{title} <span className="font-normal text-muted-foreground">(الوزن {weight}%)</span></span><span>{progress.status} · {progress.percent}%</span></span>
-    <Bar value={progress.percent} label={"تحقق " + title} />
-  </a></li>;
-}
-function PerformanceCard({ id, title, description, weight, measure, target, competency, items, ratings, setRatings, practices, evidence, strongEvidence, template }: {
-  id: string; title: string; description: string; weight: number; measure?: string; target?: number; competency?: Competency;
-  items: Attachment[]; ratings: Ratings; setRatings: (next: (prev: Ratings) => Ratings) => boolean; practices?: string[]; evidence?: string[]; strongEvidence?: string[]; template?: string;
-}) {
+/** بيانات البند المكتوبة: المنجز والتقييم الذاتي والمثال */
+function ItemForm({ item }: { item: Item }) {
+  const { id, title, target, template, competency } = item;
   const [saved, setSaved] = useStored<Values>("performance." + id, EMPTY);
   const [draft, setDraft] = useState<Values | null>(null);
   const values = draft ?? saved;
   const change = (key: string, value: string) => setDraft(prev => ({ ...(prev ?? saved), [key]: value }));
-  const goalTarget = target === undefined ? undefined : targetOf(saved, target);
-  const remaining = goalTarget !== undefined && saved.actual ? Math.max(0, goalTarget - Number(saved.actual)) : null;
-  const progress = rowProgress({ id, ...(target === undefined ? {} : { target }), ...(competency ? { competency } : {}) }, saved, items, ratings);
-  const unproven = target !== undefined && saved.actual ? Number(saved.actual) - progress.proven : 0;
-  const [showFiles, setShowFiles] = useState(false);
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!setSaved(values)) { toast.error("تعذّر الحفظ على هذا الجهاز"); return; }
+    if (!setSaved(values)) { toast.error(SAVE_ERROR); return; }
     setDraft(null);
     toast.success("تم الحفظ على هذا الجهاز");
   }
-  return (
-    <article id={"item-" + id} className="card-elegant scroll-mt-20 min-w-0 space-y-4 border-t-4 border-t-gold p-4 sm:p-6">
-      <h3 className="text-xl font-bold text-primary">{saved.title || title}</h3>
-      <p className="text-base leading-relaxed">{description}</p>
-      <p className="text-sm text-muted-foreground">الوزن النسبي {weight}%{measure && ` · معيار القياس: ${measure} · المستهدف: ${goalTarget}`}{competency && ` · المستوى المطلوب: ${REQUIRED_LEVEL}`}</p>
-      <ProgressBlock progress={progress} measure={measure} />
-      {competency && <RequirementList competency={competency} ratings={ratingsOf(id, items, ratings)} />}
-      {unproven > 0 && <p className="rounded-lg bg-gold-soft p-3 text-sm text-gold-foreground">المنجز المسجّل {saved.actual}، والمثبت بالشواهد {progress.proven}. أرفقي ما يثبت الباقي.</p>}
-      {practices && <details className="rounded-xl border border-border p-3">
-        <summary className="cursor-pointer font-semibold">الممارسات والشواهد المقترحة</summary>
-        <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">{practices.map(item => <li key={item}>{item}</li>)}</ul>
-        <p className="mt-3 text-sm font-semibold">الشواهد المقترحة</p>
-        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{evidence?.map(item => <li key={item}>{item}</li>)}</ul>
-        <p className="mt-3 text-sm font-semibold">شواهد أقوى</p>
-        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{strongEvidence?.map(item => <li key={item}>{item}</li>)}</ul>
+  return <form onSubmit={save} className="mt-3 space-y-3">
+    {competency ? <>
+      <label className="block space-y-1 text-sm"><span>مثال من العمل والنتيجة</span><Textarea rows={6} value={values["example"] ?? ""} onChange={e => change("example", e.target.value)} /></label>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" size="sm" disabled={!template || Boolean(values["example"]?.trim())} onClick={() => change("example", template ?? "")}>إدراج صيغة جاهزة</Button>
+        <p className="text-sm text-muted-foreground">أكملي الفراغات بما أُنجز فعلًا وله شاهد.</p>
+      </div>
+      <label className="block space-y-1 text-sm"><span>خطوة التطوير القادمة</span><Input value={values["next"] ?? ""} onChange={e => change("next", e.target.value)} /></label>
+    </> : <>
+      <label className="block space-y-1 text-sm"><span>اسم الهدف</span><Input value={values["title"] ?? title} onChange={e => change("title", e.target.value)} /></label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {([["target","المستهدف"],["actual","المنجز"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><Input type="number" min="0" step="1" value={values[key] ?? (key === "target" ? String(target ?? "") : "")} onChange={e => change(key,e.target.value)} /></label>)}
+      </div>
+    </>}
+    <div className="grid gap-3 sm:grid-cols-2">
+      {([["self","التقييم الذاتي"],["expected","التقييم المتوقع"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><select className="block w-full rounded-md border border-input bg-background p-2" value={values[key] ?? ""} onChange={e => change(key,e.target.value)}><option value="">لم يُسجّل</option>{[1,2,3,4,5].map(score => <option key={score} value={score}>{score} من 5</option>)}</select></label>)}
+    </div>
+    <p className="text-sm text-muted-foreground">تقدير شخصي للمتابعة، والدرجة المعتمدة هي الظاهرة في نظام فارس.</p>
+    {saved["manager"] && <p className="text-sm text-muted-foreground">درجة سُجّلت سابقًا في خانة تقييم المديرة: {saved["manager"]} من 5</p>}
+    <Button type="submit">حفظ البيانات</Button>
+  </form>;
+}
+
+function More({ title, children }: { title: string; children: React.ReactNode }) {
+  return <details className="rounded-xl border border-gold/70 bg-card p-3"><summary className="cursor-pointer font-semibold text-primary">{title}</summary>{children}</details>;
+}
+
+function ItemPanel({ item, number, items, ratings, setRatings }: { item: Item; number: number } & Shared) {
+  const [open, setOpen] = useState(false);
+  const [saved] = useStored<Values>("performance." + item.id, EMPTY);
+  const own = items.filter(a => a.category === evidenceCategory(item.id));
+  const { slots, extra } = arrangeSlots(own, ratings);
+  const filled = slots.filter(Boolean).length;
+  const shared = { item, ratings, setRatings };
+  return <article id={"item-" + item.id} className="overflow-hidden rounded-2xl border-2 border-primary bg-card shadow-sm outline outline-1 -outline-offset-[6px] outline-gold">
+    <h3>
+      <button type="button" aria-expanded={open} aria-controls={"panel-" + item.id} onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 p-5 text-start transition-colors hover:bg-gold-soft sm:gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-sans text-lg font-bold text-gold ring-2 ring-gold ring-offset-2 ring-offset-card">{number}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xl font-bold leading-snug text-primary">{saved["title"] || item.title}</span>
+          <span className="mt-1 flex items-center gap-2 font-sans text-sm font-normal text-gold-ink">
+            <span aria-hidden className="flex gap-1">{slots.map((s, i) => <span key={i} className={cn("size-2.5 rounded-full border border-gold-ink", s && "bg-gold-ink")} />)}</span>
+            الشواهد {filled} من {SLOTS.length}
+          </span>
+        </span>
+        <ChevronDown className={cn("size-6 shrink-0 text-gold-ink transition-transform", open && "rotate-180")} />
+      </button>
+    </h3>
+    {open && <div id={"panel-" + item.id} className="space-y-4 border-t-2 border-gold bg-background p-5">
+      <p className="text-base leading-relaxed text-primary">{item.description}</p>
+      <div className="grid gap-4 md:grid-cols-3">
+        {slots.map((file, slot) => <EvidenceSlot key={slot + (file?.id ?? "")} label={SLOTS[slot]!} slot={slot} file={file} {...shared} />)}
+        {extra.map(file => <EvidenceSlot key={file.id} label="شاهد إضافي" file={file} {...shared} />)}
+      </div>
+      {item.competency && <More title="متطلبات الجدارة">
+        <div className="mt-3 space-y-3">
+          <RequirementList competency={item.competency} ratings={own.map(a => ratings[a.id])} />
+          <p className="text-sm text-muted-foreground">ملخصة من <a className="text-teal underline underline-offset-4" href={COMPETENCY_GUIDE_URL} target="_blank" rel="noopener noreferrer">دليل الجدارات السلوكية بوزارة التعليم (أغسطس 2026)</a>، وأمثلة الشواهد مقترحة من المنصة.{item.id === "adaptability" && " جُمعت متطلبات المستويات من الثالث إلى الخامس في قائمة واحدة، ويُرجع إلى الدليل لمعرفة مستوى كل منها."}</p>
+        </div>
+      </More>}
+      {item.practices && <More title="الممارسات والشواهد المقترحة">
+        {([["الممارسات", item.practices], ["الشواهد المقترحة", item.evidence], ["شواهد أقوى", item.strongEvidence]] as const).map(([label, list]) => <div key={label}>
+          <p className="mt-3 text-sm font-semibold">{label}</p>
+          <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">{list?.map(x => <li key={x}>{x}</li>)}</ul>
+        </div>)}
         <p className="mt-3 text-sm text-muted-foreground">أخفي أسماء الطالبات وبياناتهن قبل رفع أي شاهد.</p>
-      </details>}
-      <form onSubmit={save} className="space-y-3">
-        {practices ? <>
-          <label className="block space-y-1 text-sm"><span>مثال من العمل والنتيجة</span><Textarea rows={6} value={values.example ?? ""} onChange={e => change("example", e.target.value)} /></label>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" size="sm" disabled={!template || Boolean(values.example?.trim())} onClick={() => change("example", template ?? "")}>إدراج صيغة جاهزة</Button>
-            <p className="text-sm text-muted-foreground">أكملي الفراغات بما أُنجز فعلًا وله شاهد.</p>
-          </div>
-          <label className="block space-y-1 text-sm"><span>خطوة التطوير القادمة</span><Input value={values.next ?? ""} onChange={e => change("next", e.target.value)} /></label>
-        </> : <>
-          <label className="block space-y-1 text-sm"><span>اسم الهدف</span><Input value={values.title ?? title} onChange={e => change("title", e.target.value)} /></label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {([["target","المستهدف"],["actual","المنجز"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><Input type="number" min="0" step="1" value={values[key] ?? (key === "target" ? String(target ?? "") : "")} onChange={e => change(key,e.target.value)} /></label>)}
-          </div>
-          <p className="text-sm text-muted-foreground">{remaining === null ? "أدخلي المنجز لحساب المتبقي." : "المتبقي حسب آخر حفظ: " + remaining}</p>
-        </>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {([["self","التقييم الذاتي"],["expected","التقييم المتوقع"]] as const).map(([key,label]) => <label key={key} className="block space-y-1 text-sm"><span>{label}</span><select className="block w-full rounded-md border border-input bg-background p-2" value={values[key] ?? ""} onChange={e => change(key,e.target.value)}><option value="">لم يُسجّل</option>{[1,2,3,4,5].map(score => <option key={score} value={score}>{score} من 5</option>)}</select></label>)}
-        </div>
-        <p className="text-sm text-muted-foreground">تقدير شخصي للمتابعة، والدرجة المعتمدة هي الظاهرة في نظام فارس.</p>
-        {saved.manager && <p className="text-sm text-muted-foreground">درجة سُجّلت سابقًا في خانة تقييم المديرة: {saved.manager} من 5</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit">حفظ البيانات</Button>
-          <Button type="button" variant="outline" aria-expanded={showFiles} onClick={() => setShowFiles(!showFiles)}>{showFiles ? "إخفاء الشواهد" : `إرفاق الشواهد وتقييمها (${progress.total})`}</Button>
-        </div>
-      </form>
-      {showFiles && <AttachmentManager category={evidenceCategory(id)} title="شواهد البند" renderExtra={a => <EvidenceRating item={a} rating={ratings[a.id]} measure={measure} competency={competency} onChange={next => { if (!setRatings(prev => ({ ...prev, [a.id]: next }))) toast.error("تعذّر الحفظ على هذا الجهاز"); }} />} />}
-    </article>
-  );
+      </More>}
+      <More title="بيانات البند"><p className="mt-3 text-sm text-gold-ink">الوزن النسبي {item.weight}%{item.measure && ` · معيار القياس: ${item.measure} · المستهدف: ${Number(saved["target"]) > 0 ? saved["target"] : item.target}`}</p><ItemForm item={item} /></More>
+    </div>}
+  </article>;
 }
 
-function Overview({ title, rows, items, ratings }: { title: string; rows: Row[]; items: Attachment[]; ratings: Ratings }) {
-  return <div className="space-y-2">
-    <h3 className="text-lg font-bold text-primary">{title}: {useOverall(rows, items, ratings)}%</h3>
-    <ul className="space-y-1">{rows.map(r => <SummaryRow key={r.id} row={r} items={items} ratings={ratings} />)}</ul>
-  </div>;
-}
-
-/** المتوسط الموزون بحسب أوزان البنود */
-function useOverall(rows: Row[], items: Attachment[], ratings: Ratings) {
-  useStoreVersion();
-  const hydrated = useHydrated();
-  return weightedPercent(rows.map(r => {
-    const saved = hydrated ? readStored<Values>("performance." + r.id, EMPTY) : EMPTY;
-    return { weight: r.weight, percent: rowProgress(r, saved, items, ratings).percent };
-  }));
+function SectionTitle({ children }: { children: string }) {
+  return <div className="flex items-center gap-4"><h2 className="shrink-0 text-2xl font-bold text-primary sm:text-3xl">{children}</h2><span aria-hidden className="h-0.5 flex-1 bg-gold" /></div>;
 }
 
 function PerformancePage() {
   const { items } = useAttachments();
   const [ratings, setRatings] = useStored<Ratings>("evidence-ratings", EMPTY_RATINGS);
   const [setId, chooseSet] = useStored<string>("performance-goal-set", GOAL_SETS[0]!.id);
+  const [oldRecords] = useStored<RecordItem[]>(recordsKey(COMPETENCIES_CATEGORY.storageKey), EMPTY_RECORDS);
   const goals = (GOAL_SETS.find(g => g.id === setId) ?? GOAL_SETS[0]!).goals;
   const shared = { items, ratings, setRatings };
-  return <div className="space-y-6">
-    <PageHeader title="الأهداف والجدارات" description="سجّلي إنجازك وأضيفي شواهده. تُحفظ البيانات على هذا الجهاز ولا تُرسل إلى نظام التقييم الرسمي." />
-    <nav aria-label="أقسام الأداء" className="flex flex-wrap gap-4 text-sm font-semibold text-primary">
-      <a className="underline underline-offset-4" href="#performance-goals">أهداف الأداء</a>
-      <a className="underline underline-offset-4" href="#job-competencies">الجدارات الوظيفية</a>
-    </nav>
-    <section aria-label="ملخص التحقق" className="card-elegant space-y-4 p-4 sm:p-6">
-      <h2 className="text-2xl font-bold text-primary">ملخص التحقق بالشواهد</h2>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Overview title="الأهداف" rows={goals} {...shared} />
-        <Overview title="الجدارات" rows={competencies} {...shared} />
-      </div>
-      <details className="rounded-xl border border-border p-3 text-sm"><summary className="cursor-pointer font-semibold">كيف تُحسب قوة الشاهد؟</summary>
-        <ul className="mt-3 list-disc space-y-1 ps-5">{CRITERIA.map(c => <li key={c.key}>{c.label}: {c.points}%</li>)}</ul>
-        <p className="mt-3">قوي من 80%، ومتوسط من 50%، وما دون ذلك ضعيف. والشاهد الذي لا يطابق البند يُعد ضعيفًا. يُحتسب في التحقق الشاهد القوي والمتوسط فقط. وتكتمل الجدارة حين يكون لكل متطلب من متطلباتها شاهد محتسب، ومتطلبات المستوى الخامس إضافية للتميز.</p>
-        <p className="mt-2 text-muted-foreground">هذا مقياس إرشادي لترتيب الشواهد، وليس معيارًا رسميًا ولا درجة تقييم.</p>
-      </details>
-    </section>
-    <section id="performance-goals" className="space-y-3">
-      <h2 className="text-2xl font-bold text-primary">أهداف الأداء</h2>
+  const hasOld = oldRecords.length > 0 || items.some(a => a.category === COMPETENCIES_CATEGORY.storageKey);
+  return <div className="space-y-8">
+    <PageHeader title="الأهداف والجدارات" description="اضغطي على الهدف أو الجدارة لإرفاق شواهدها. تُحفظ الملفات على هذا الجهاز." />
+    <section id="performance-goals" className="space-y-4">
+      <SectionTitle>أهداف الأداء</SectionTitle>
       <div role="group" aria-label="مجموعة الأهداف" className="flex flex-wrap gap-2">
-        {GOAL_SETS.map(g => <Button key={g.id} type="button" variant={g.goals === goals ? "default" : "outline"} aria-pressed={g.goals === goals} onClick={() => chooseSet(g.id)}>{g.label}</Button>)}
+        {GOAL_SETS.map(g => <Button key={g.id} type="button" variant={g.goals === goals ? "default" : "outline"} aria-pressed={g.goals === goals} className={g.goals === goals ? "border border-gold text-gold" : "border-gold text-primary"} onClick={() => chooseSet(g.id)}>{g.label}</Button>)}
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">{goals.map(({ text, ...goal }) => <PerformanceCard key={goal.id} {...goal} description={text} {...shared} />)}</div>
+      {goals.map(({ text, ...goal }, i) => <ItemPanel key={goal.id} number={i + 1} item={{ ...goal, description: text }} {...shared} />)}
     </section>
-    <section id="job-competencies" className="space-y-3">
-      <h2 className="text-2xl font-bold text-primary">الجدارات الوظيفية للكادر الإداري</h2>
-      <p className="text-base leading-relaxed">افتحي مستويات كل جدارة لمعرفة متطلباتها، ثم أرفقي الشاهد وحددي المتطلبات التي يثبتها. المتطلبات ملخصة من <a className="text-teal underline underline-offset-4" href={COMPETENCY_GUIDE_URL} target="_blank" rel="noopener noreferrer">دليل الجدارات السلوكية بوزارة التعليم (أغسطس 2026)</a>، وأمثلة الشواهد مقترحة من المنصة.</p>
-      <p className="text-sm text-muted-foreground">في جدارة المرونة جُمعت متطلبات المستويات من الثالث إلى الخامس في قائمة واحدة وتُحتسب كلها، ويُرجع إلى الدليل لمعرفة مستوى كل منها.</p>
-      <div className="grid gap-4 xl:grid-cols-2">{competencies.map(item => <PerformanceCard key={item.id} {...item} {...shared} />)}</div>
+    <section id="job-competencies" className="space-y-4">
+      <SectionTitle>الجدارات الوظيفية</SectionTitle>
+      {competencies.map((item, i) => <ItemPanel key={item.id} number={i + 1} item={item} {...shared} />)}
     </section>
-    <details className="card-elegant p-4"><summary className="cursor-pointer font-bold text-primary">الشواهد والسجلات السابقة</summary><div className="mt-4"><CategoryPage category={COMPETENCIES_CATEGORY} /></div></details>
+    {hasOld && <More title="الشواهد والسجلات السابقة"><div className="mt-4"><CategoryPage category={COMPETENCIES_CATEGORY} /></div></More>}
   </div>;
 }

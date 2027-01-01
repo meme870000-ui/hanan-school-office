@@ -1,8 +1,6 @@
-import { useState } from "react";
-
 import type { Competency } from "@/lib/competencies";
 import type { Attachment } from "@/lib/idb";
-import { CRITERIA, STRENGTH_LABEL, scoreOf, strengthOf, requirementState, unitsOf, type Progress, type Rating, type RequirementState, type Strength } from "@/lib/performance";
+import { CRITERIA, STRENGTH_LABEL, scoreOf, strengthOf, requirementState, unitsOf, type Rating, type RequirementState, type Strength } from "@/lib/performance";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -13,24 +11,15 @@ const TONE: Record<Strength, string> = {
   unrated: "bg-muted text-muted-foreground",
 };
 
-export function Bar({ value, label }: { value: number; label: string }) {
-  return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-      <div className="h-full rounded-full bg-teal transition-all" style={{ width: value + "%" }} />
-    </div>
-  );
-}
-
 export function EvidenceRating({ item, rating, measure, competency, onChange }: {
   item: Attachment; rating?: Rating | undefined; measure?: string | undefined; competency?: Competency | undefined; onChange: (next: Rating) => void;
 }) {
   const strength = strengthOf(rating);
-  const [startOpen] = useState(strength === "unrated");
   const checks = rating?.checks ?? [];
   const reqs = rating?.reqs ?? [];
   const missing = CRITERIA.filter((c) => !checks.includes(c.key));
   return (
-    <details className="rounded-lg border border-border bg-background p-3" open={startOpen}>
+    <details className="rounded-lg border border-border bg-background p-3">
       <summary className="cursor-pointer text-sm font-semibold">
         قوة الشاهد: <span className={cn("rounded-full px-2.5 py-0.5 text-sm", TONE[strength])}>{STRENGTH_LABEL[strength]}{strength !== "unrated" && " · " + scoreOf(rating) + "%"}</span>
       </summary>
@@ -90,22 +79,6 @@ export function EvidenceRating({ item, rating, measure, competency, onChange }: 
   );
 }
 
-export function ProgressBlock({ progress, measure }: { progress: Progress; measure?: string | undefined }) {
-  const p = progress;
-  return (
-    <div className="space-y-2 rounded-xl bg-muted/60 p-3 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
-        <span>{measure ? "التحقق بالشواهد" : "تحقق متطلبات الجدارة"}: {p.status}</span><span>{p.percent}%</span>
-      </div>
-      <Bar value={p.percent} label="نسبة التحقق بالشواهد" />
-      <p>{measure ? `المثبت ${p.proven} من ${p.needed} (${measure})` : `المتطلبات المثبتة ${p.proven} من ${p.needed}`}</p>
-      <p className="text-muted-foreground">
-        {p.total === 0 ? "لا توجد شواهد مرفقة بعد." : `الشواهد: ${p.total} · قوي ${p.strong} · متوسط ${p.medium} · ضعيف ${p.weak} · لم يُقيّم ${p.unrated}`}
-      </p>
-    </div>
-  );
-}
-
 const STATE: Record<RequirementState, { label: string; tone: string }> = {
   proven: { label: "مثبت", tone: "bg-teal text-teal-foreground" },
   weak: { label: "شاهده ضعيف", tone: "bg-destructive/10 text-destructive" },
@@ -116,7 +89,6 @@ const STATE: Record<RequirementState, { label: string; tone: string }> = {
 export function RequirementList({ competency, ratings }: { competency: Competency; ratings: (Rating | undefined)[] }) {
   return (
     <div className="space-y-2">
-      <h4 className="font-bold text-primary">متطلبات الجدارة</h4>
       {competency.levels.map((l) => {
         const done = l.requirements.filter((r) => requirementState(r.id, ratings) === "proven").length;
         return (

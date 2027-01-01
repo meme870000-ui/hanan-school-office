@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CRITERIA, GOAL_SETS, competencyProgress, goalProgress, requirementState, scoreOf, strengthOf, weightedPercent } from "@/lib/performance";
+import { CRITERIA, GOAL_SETS, arrangeSlots, competencyProgress, goalProgress, requirementState, scoreOf, strengthOf } from "@/lib/performance";
 import { COMPETENCIES } from "@/lib/competencies";
 
 const all = CRITERIA.map((c) => c.key);
@@ -33,5 +33,11 @@ describe("قوة الشاهد وتحقق البند", () => {
     expect(competencyProgress(c, [{ checks: ["date"], reqs: required }]).percent).toBe(0);
     expect(requirementState(required[0]!, [{ checks: ["date"], reqs: required }])).toBe("weak");
   });
-  it("المتوسط موزون", () => expect(weightedPercent([{ weight: 40, percent: 100 }, { weight: 60, percent: 0 }])).toBe(40));
+  it("يحفظ كل شاهد خانته ويضع غير المحدد في الفارغ", () => {
+    const at = (id: string, createdAt: number) => ({ id, createdAt });
+    const { slots, extra } = arrangeSlots([at("a", 1), at("b", 2), at("c", 3), at("d", 4)], { c: { slot: 0 } });
+    expect(slots.map((x) => x?.id)).toEqual(["c", "a", "b"]);
+    expect(extra.map((x) => x.id)).toEqual(["d"]);
+    expect(arrangeSlots([at("z", 1)], { z: { slot: 2 } }).slots.map((x) => x?.id)).toEqual([undefined, undefined, "z"]);
+  });
 });

@@ -1,15 +1,15 @@
 // بطاقات البنود بنسبة اكتمالها، وصفحة البند بشواهده المرقمة.
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronLeft, Download, ExternalLink, Printer, Trash2, Upload, X } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Check, ChevronLeft, Download, ExternalLink, Printer, Trash2, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { KIND_ICON, downloadAttachment, openAttachment } from "@/components/attachment-manager";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { UploadButton } from "@/components/upload-button";
 import { Button } from "@/components/ui/button";
-import { ACCEPT_ATTR, checkFile } from "@/lib/attachment-rules";
 import { countDone, evidenceCategory, looseCategory, percentDone, type EvidenceItem, type PerformanceItem } from "@/lib/evidence";
-import { addFileAttachment, deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
+import { deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
 import { cn } from "@/lib/utils";
 
 const FRAME = "frame-elegant";
@@ -88,21 +88,7 @@ function FileRow({ file }: { file: Attachment }) {
 }
 
 function EvidenceCard({ number, evidence, category, files }: { number: number; evidence: EvidenceItem; category: string; files: Attachment[] }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
   const done = files.length > 0;
-  async function upload(picked: File[]) {
-    setBusy(true);
-    let added = 0;
-    for (const file of picked) {
-      const check = checkFile(file);
-      if (!check.ok) { toast.error(`${file.name}: ${check.reason}`); continue; }
-      try { await addFileAttachment(category, file, check.kind); added++; }
-      catch { toast.error(`${file.name}: تعذّر الحفظ، وقد تكون مساحة التخزين ممتلئة`); }
-    }
-    setBusy(false);
-    if (added) toast.success(added === 1 ? "تم رفع الشاهد" : `تم رفع ${added} شواهد`);
-  }
   return (
     <li className={cn(FRAME, "break-inside-avoid space-y-4 p-5")}>
       <div className="flex items-start gap-3">
@@ -118,8 +104,7 @@ function EvidenceCard({ number, evidence, category, files }: { number: number; e
             {done ? <Check className="size-5" /> : <X className="size-5" />}
             {done ? `متوفر، عدد الشواهد ${files.length}` : "غير متوفر"}
           </p>
-          <input ref={input} type="file" multiple accept={ACCEPT_ATTR} className="sr-only" tabIndex={-1} aria-label={"ملف " + evidence.title} onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ""; void upload(list); }} />
-          <Button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={"رفع شاهد: " + evidence.title} className="h-11 border border-gold text-base text-gold print:hidden"><Upload />{busy ? "جارٍ الرفع…" : done ? "إضافة" : "رفع"}</Button>
+          <UploadButton category={category} label={"رفع شاهد: " + evidence.title} text={done ? "إضافة" : "رفع"} />
         </div>
         {done && <ul className="space-y-2">{files.map((f) => <FileRow key={f.id} file={f} />)}</ul>}
       </div>

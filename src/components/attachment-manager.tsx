@@ -85,12 +85,29 @@ export function openAttachment(a: Attachment) {
   const blob =
     a.kind === "text" ? new Blob([a.blob], { type: "text/plain;charset=utf-8" }) : a.blob;
   const url = URL.createObjectURL(blob);
-  window.open(url, "_blank", "noopener,noreferrer");
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  // رابط عادي دون noopener: سفاري لا يفتح الملفات المحلية معه
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "opener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 300_000);
 }
 
 export function downloadAttachment(a: Attachment) {
-  if (a.blob) downloadBlob(a.blob, a.name);
+  if (!a.blob) return;
+  // في الجوال تُفتح قائمة المشاركة وفيها «حفظ في الملفات»، لأن التنزيل المباشر لا يعمل في كل متصفحاته
+  const file = new File([a.blob], a.name, { type: a.blob.type || a.mime });
+  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    const blob = a.blob;
+    navigator.share({ files: [file] }).catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) downloadBlob(blob, a.name);
+    });
+    return;
+  }
+  downloadBlob(a.blob, a.name);
 }
 
 function Thumb({ item, className }: { item: Attachment; className?: string }) {

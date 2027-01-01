@@ -82,6 +82,8 @@ export async function addFileAttachment(
   file: File,
   kind: FileKind,
 ): Promise<string> {
+  // نسخة مستقلة من المحتوى: سفاري قد يعجز عن حفظ ملف مرتبط بالصور أو بآيكلاود
+  const blob = new Blob([await file.arrayBuffer()], { type: file.type });
   const item: Attachment = {
     id: newId(),
     category,
@@ -90,7 +92,7 @@ export async function addFileAttachment(
     size: file.size,
     mime: file.type,
     createdAt: Date.now(),
-    blob: file,
+    blob,
   };
   await run(ATTACH, "readwrite", (s) => s.add(item));
   emit();

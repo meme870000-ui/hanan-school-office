@@ -98,19 +98,18 @@ function EvidenceCard({ number, evidence, category, files }: { number: number; e
     <li className={cn(FRAME, "break-inside-avoid space-y-4 p-5")}>
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-sans text-lg font-bold text-gold">{number}</span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold text-primary">{evidence.title}</h2>
-          <p className="text-sm text-gold-ink">({evidence.hint})</p>
-        </div>
+        <h2 className="min-w-0 flex-1 pt-1 text-xl font-bold leading-snug text-primary">{evidence.title}</h2>
       </div>
-      <div className="space-y-3 rounded-xl bg-background p-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className={cn("flex items-center gap-2 font-semibold", done ? "text-teal" : "text-destructive")}>
-            {done ? <Check className="size-5" /> : <X className="size-5" />}
-            {done ? `متوفر، عدد الشواهد ${files.length}` : "غير متوفر"}
-          </p>
-          <UploadButton category={category} label={"رفع شاهد: " + evidence.title} text={done ? "إضافة" : "رفع"} />
-        </div>
+      <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
+        <h3 className="font-sans font-bold text-gold-ink">المطلوب</h3>
+        <ul className="mt-1 list-disc space-y-1 ps-5 leading-relaxed marker:text-gold">{evidence.need.map((n) => <li key={n}>{n}</li>)}</ul>
+      </div>
+      <div className="space-y-3">
+        <UploadButton category={category} label={"تحميل ملف: " + evidence.title} text={done ? "تحميل ملف آخر" : "تحميل الملف"} className="flex h-12 w-full" />
+        <p className={cn("flex items-center gap-2 font-semibold", done ? "text-teal" : "text-destructive")}>
+          {done ? <Check className="size-5" /> : <X className="size-5" />}
+          {done ? `متوفر، عدد الملفات ${files.length}` : "غير متوفر"}
+        </p>
         {done && <ul className="space-y-2">{files.map((f) => <FileRow key={f.id} file={f} />)}</ul>}
       </div>
     </li>

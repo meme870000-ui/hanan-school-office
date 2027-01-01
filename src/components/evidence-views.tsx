@@ -104,12 +104,16 @@ function EvidenceCard({ number, evidence, category, files, competency }: { compe
       </div>
       {canEdit && <div className="rounded-xl border border-gold/70 bg-gold-soft p-4 text-primary">
         <h3 className="font-sans font-bold text-gold-ink">{competency ? "المطلوب لتجاوز التوقعات" : "المطلوب"}</h3>
-        <ol className="mt-3 space-y-2.5">{evidence.need.map((n, i) => (
-          <li key={n} className="flex items-center gap-3">
-            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-gold font-sans text-base font-bold text-gold-foreground">{i + 1}</span>
-            <span className="text-lg font-semibold text-gold-ink">{n}</span>
+        <ol className="mt-3 space-y-4">{evidence.need.map((n, i) => (
+          <li key={n.title}>
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-gold font-sans text-base font-bold text-gold-foreground">{i + 1}</span>
+              <span className="text-lg font-bold text-gold-ink">{n.title}</span>
+            </div>
+            {n.examples && <ul aria-label={"أمثلة: " + n.title} className="mt-1.5 list-disc space-y-1 ps-6 text-base leading-relaxed text-primary marker:text-gold">{n.examples.map((e) => <li key={e}>{e}</li>)}</ul>}
           </li>
         ))}</ol>
+        {competency && <p className="mt-4 border-t border-gold/50 pt-3 text-sm text-gold-ink">الأمثلة والأرقام للتوضيح. ارفعي ما أنجزته فعلًا.</p>}
       </div>}
       <div className="space-y-3">
         <UploadButton category={category} label={"تحميل ملف: " + evidence.title} text={done ? "تحميل ملف آخر" : "تحميل الملف"} className="flex h-12 w-full" />

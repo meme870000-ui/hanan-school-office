@@ -6,7 +6,7 @@ export function WelcomeCover() {
     <main dir="rtl" className="min-h-dvh bg-ink-deep p-3 sm:p-6">
       <section aria-labelledby="welcome-title" className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-4xl place-items-center border-2 border-gold bg-background outline outline-1 -outline-offset-[10px] outline-gold px-5 py-8 text-center text-primary sm:min-h-[calc(100dvh-3rem)]">
         <div className="w-full max-w-2xl">
-          <Link to="/" search={{ view: "cv" }} aria-label="دخول المنصة عبر الشعار" className="mx-auto block w-[min(76vw,44dvh,30rem)] rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <Link to="/" search={{ view: "cv" }} aria-label="دخول المنصة عبر الشعار" className="mx-auto block w-[min(44vw,26dvh,16rem)] rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
             <span className="logo-shine relative block">
               <img src="/logo-v2.svg" alt="" width={400} height={400} className="h-auto w-full" />
               <span aria-hidden="true" className="logo-rim" />

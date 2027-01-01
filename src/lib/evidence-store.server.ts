@@ -21,7 +21,7 @@ const body = (method: string, value: unknown, prefer?: string): RequestInit => (
 
 type KeyRow = { role: Role; share_key: string | null };
 export async function roleOf(key: string | null): Promise<KeyRow | null> {
-  if (!key || key.length < 20 || key.length > 200) return null;
+  if (!key || key.length < 14 || key.length > 200) return null;
   const hash = createHash("sha256").update(key).digest("hex");
   const rows = (await (await api(`/rest/v1/access_keys?select=role,share_key&key_hash=eq.${hash}`)).json()) as KeyRow[];
   return rows[0] ?? null;

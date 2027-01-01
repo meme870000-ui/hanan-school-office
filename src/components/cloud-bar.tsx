@@ -55,7 +55,7 @@ export function ShareButton() {
   const { role, share } = useCloud();
   if (role !== "editor" || !share) return null;
   async function send() {
-    const url = `${window.location.origin}/#k=${share}`;
+    const url = `${window.location.origin}/${share}.html`;
     if (window.matchMedia("(pointer: coarse)").matches && navigator.share) {
       try { await navigator.share({ title: "منصة حنان الإدارية", url }); return; }
       catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }

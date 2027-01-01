@@ -23,17 +23,27 @@ const box = (kind: "localStorage" | "sessionStorage") => ({
   set: (v: string | null) => { try { if (v) window[kind].setItem(KEY, v); else window[kind].removeItem(KEY); } catch { /* التخزين مغلق: يبقى المفتاح لهذه الصفحة */ } },
 });
 
-function takeKey() {
+/** رابط المشاهدة لا يلغي صلاحية الرفع المحفوظة في الجهاز، بل يسري في هذه النافذة فقط */
+function keep(found: string) {
   const local = box("localStorage"), session = box("sessionStorage");
+  if (!local.get()) local.set(found); else session.set(found === local.get() ? null : found);
+  return found;
+}
+
+export function adoptKey(found: string) {
+  key = keep(found);
+  set(START);
+  if (started) void refresh();
+}
+
+function takeKey() {
   const found = /^#k=([\w-]{20,})$/.exec(window.location.hash)?.[1];
   if (found) {
     // يُحذف المفتاح من شريط العنوان حتى لا يُنسخ بالخطأ
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
-    // رابط المشاهدة لا يلغي صلاحية الرفع المحفوظة في الجهاز، بل يسري في هذه النافذة فقط
-    if (!local.get()) local.set(found); else session.set(found === local.get() ? null : found);
-    return found;
+    return keep(found);
   }
-  return session.get() ?? local.get();
+  return key ?? box("sessionStorage").get() ?? box("localStorage").get();
 }
 
 async function call(init: RequestInit = {}) {

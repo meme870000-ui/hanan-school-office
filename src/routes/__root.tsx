@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { AppShell } from "@/components/app-shell";
+import { SHORT_LINK } from "@/lib/short-link";
 import { useCloud } from "@/lib/cloud";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -126,7 +127,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useCloud(); // يلتقط الرابط الخاص من أي صفحة، ومنها الغلاف
   const cover = useLocation({
-    select: (location) => location.pathname === "/" && location.search.view !== "cv",
+    select: (location) => (location.pathname === "/" && location.search.view !== "cv") || SHORT_LINK.test(location.pathname.slice(1)),
   });
 
   return (

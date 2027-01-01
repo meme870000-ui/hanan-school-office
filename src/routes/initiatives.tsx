@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ItemCard, ItemDetail, useFilled } from "@/components/evidence-views";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { INITIATIVE_EVIDENCE, PROGRAMS, looseCategory, type PerformanceItem } from "@/lib/evidence";
+import { INITIATIVE_EVIDENCE, PROGRAMS, belongsTo, type PerformanceItem } from "@/lib/evidence";
 import { deleteAttachment } from "@/lib/idb";
 import { EMPTY_RECORDS, newId, recordsKey, useStored, type RecordItem } from "@/lib/local-store";
 
@@ -42,9 +42,8 @@ function InitiativesPage() {
   }
   async function remove(record: RecordItem) {
     setAsking(false);
-    const base = looseCategory(itemOf(record).id);
     try {
-      for (const a of items.filter((x) => x.category === base || x.category.startsWith(base + "/"))) await deleteAttachment(a.id);
+      for (const a of items.filter((x) => belongsTo(itemOf(record).id, x.category))) await deleteAttachment(a.id);
       setRecords((prev) => prev.filter((r) => r.id !== record.id));
       toast.success("تم حذف المبادرة");
       void navigate({ to: "/initiatives", search: {} });

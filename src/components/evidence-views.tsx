@@ -8,7 +8,7 @@ import { KIND_ICON, downloadAttachment, openAttachment } from "@/components/atta
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { UploadButton } from "@/components/upload-button";
 import { Button } from "@/components/ui/button";
-import { countDone, evidenceCategory, looseCategory, percentDone, type EvidenceItem, type PerformanceItem } from "@/lib/evidence";
+import { countDone, belongsTo, evidenceCategory, percentDone, type EvidenceItem, type PerformanceItem } from "@/lib/evidence";
 import { deleteAttachment, useAttachments, type Attachment } from "@/lib/idb";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +87,11 @@ function FileRow({ file }: { file: Attachment }) {
   );
 }
 
+export function FileList({ title, files }: { title: string; files: Attachment[] }) {
+  if (!files.length) return null;
+  return <section className={cn(FRAME, "space-y-3 p-5")}><h2 className="text-xl font-bold text-primary">{title}</h2><ul className="space-y-2">{files.map((f) => <FileRow key={f.id} file={f} />)}</ul></section>;
+}
+
 function EvidenceCard({ number, evidence, category, files }: { number: number; evidence: EvidenceItem; category: string; files: Attachment[] }) {
   const done = files.length > 0;
   return (
@@ -114,7 +119,8 @@ function EvidenceCard({ number, evidence, category, files }: { number: number; e
 
 export function ItemDetail({ item, items, filled, back, children }: { item: PerformanceItem; items: Attachment[]; filled: ReadonlySet<string>; back: "/competencies" | "/initiatives"; children?: ReactNode }) {
   const percent = percentDone(item, filled);
-  const loose = items.filter((a) => a.category === looseCategory(item.id));
+  const current = new Set(item.evidence.map((_, i) => evidenceCategory(item, i)));
+  const loose = items.filter((a) => belongsTo(item.id, a.category) && !current.has(a.category));
   const of = (category: string) => items.filter((a) => a.category === category);
   return (
     <div className="space-y-5">
@@ -129,11 +135,12 @@ export function ItemDetail({ item, items, filled, back, children }: { item: Perf
         <Bar percent={percent} label="نسبة اكتمال الشواهد" className="flex-1 bg-gold-soft" />
         <span className="rounded-lg bg-primary px-3 py-1.5 font-sans font-bold text-gold">{percent}%</span>
       </div>
+      {item.definition && <p className="rounded-xl border border-gold/70 bg-gold-soft p-4 leading-relaxed text-primary">{item.definition}</p>}
       {item.role && <p className="rounded-xl border border-gold/70 bg-gold-soft p-4 leading-relaxed text-primary"><strong>دور أ. حنان الجاسر:</strong> {item.role}</p>}
       <ol className="space-y-4">
-        {item.evidence.map((e, i) => <EvidenceCard key={i} number={i + 1} evidence={e} category={evidenceCategory(item.id, i)} files={of(evidenceCategory(item.id, i))} />)}
+        {item.evidence.map((e, i) => <EvidenceCard key={i} number={i + 1} evidence={e} category={evidenceCategory(item, i)} files={of(evidenceCategory(item, i))} />)}
       </ol>
-      {loose.length > 0 && <section className={cn(FRAME, "space-y-3 p-5")}><h2 className="text-xl font-bold text-primary">شواهد أخرى</h2><ul className="space-y-2">{loose.map((f) => <FileRow key={f.id} file={f} />)}</ul></section>}
+      <FileList title="شواهد أخرى" files={loose} />
       <div className="flex flex-wrap justify-center gap-3 print:hidden">
         <Button type="button" variant="outline" className="h-12 border-2 border-primary px-8 text-base text-primary" onClick={() => window.print()}><Printer /> طباعة</Button>
         {children}

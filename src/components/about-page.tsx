@@ -31,7 +31,7 @@ function FileCard({ file }: { file: Attachment }) {
       </div>
       <div className="flex flex-wrap gap-2 print:hidden">
         <Button type="button" className="border border-gold text-gold" onClick={() => openAttachment(file)}><ExternalLink /> فتح</Button>
-        {file.kind !== "link" && <Button type="button" variant="outline" className="border-gold text-primary" onClick={() => downloadAttachment(file)}><Download /> حفظ</Button>}
+        {file.kind !== "link" && <Button type="button" variant="outline" className="border-gold text-primary" onClick={() => downloadAttachment(file)}><Download /> تنزيل</Button>}
         <Button type="button" variant="ghost" size="icon" title="حذف" aria-label={"حذف " + file.name} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setAsking(true)}><Trash2 /></Button>
       </div>
       <ConfirmDialog open={asking} title="حذف الملف؟" description={`سيُحذف «${file.name}» نهائيًا من هذا الجهاز.`} onConfirm={() => void remove()} onClose={() => setAsking(false)} />
